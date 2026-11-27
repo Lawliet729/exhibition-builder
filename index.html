@@ -1,0 +1,875 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exhibition Builder</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for students and teachers
+   IDEA a curator's floor plan on a drafting table: draw rooms, hang works, then walk in
+   PICTURE the plan itself, large, with walls, doorways and every hung work drawn to scale
+   COLOUR paper ground, ink lines, seal red for selection and works, bamboo green for floor objects
+   TYPE Noto Sans TC for everything (Latin and CJK in one face)
+   LAYOUT laptop: tools left, plan centre, properties right; phone: plan on top, panels below */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141512);--panel:light-dark(#fffdf8,#1c1d19);--ink:light-dark(#1d1b17,#ebe6da);--mute:light-dark(#6b665b,#a9a395);--line:light-dark(#d9d3c5,#34352f);--grid:light-dark(#e6e1d5,#22231f);--seal:light-dark(#b8321f,#ef6a50);--green:light-dark(#4f7a2f,#94bb68);--room:light-dark(#fbf8f1,#1f201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans","Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:17px;white-space:nowrap}
+.brand span{color:var(--seal)}
+#exTitle{flex:1 1 220px;border:1px solid transparent;background:transparent;border-radius:6px;padding:6px 8px;font-size:16px;font-weight:500}
+#exTitle:hover,#exTitle:focus{border-color:var(--line);outline:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 16px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--seal);border-color:var(--seal);color:#fff}
+.btn.danger{color:var(--seal)}
+.btn[aria-pressed=true]{border-color:var(--seal);box-shadow:inset 0 0 0 1px var(--seal)}
+main{position:relative;overflow:hidden}
+#design{height:100%;display:grid;grid-template-columns:240px minmax(0,1fr) 320px}
+aside{background:var(--panel);overflow:auto;padding:16px}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line)}
+aside h2{font-size:15px;margin:0 0 10px;font-weight:700}
+aside h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:var(--mute)}
+.stackb{display:grid;gap:8px}
+.stackb .btn{justify-content:flex-start;width:100%}
+.hint{color:var(--mute);font-size:13px;margin:8px 0 0}
+.planbox{position:relative;overflow:hidden;touch-action:none}
+#plan{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
+#plan.drawing{cursor:crosshair}
+#plan text{font-family:"Noto Sans","Noto Sans TC",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:.18px}
+#plan text.on{stroke:none}
+.status.cloud{left:auto;right:12px}.status{position:absolute;left:12px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;color:var(--mute)}
+label.f{display:grid;gap:4px;margin-bottom:10px;font-size:13px;color:var(--mute)}
+label.f input,label.f textarea,label.f select{font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+label.f textarea{min-height:76px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.texrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.texrow span{width:64px;font-size:13px;color:var(--mute)}.texrow img{width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+label.chk{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+input[type=color]{height:38px;padding:2px!important}
+.thumb{width:100%;max-height:160px;object-fit:contain;background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-bottom:10px}
+.cap{font-size:14px;background:var(--bg);border-left:3px solid var(--seal);padding:8px 10px;margin:4px 0 12px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:6px 8px;border-radius:6px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.list li:hover{background:var(--bg)}
+.list small{color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:2px;flex:none;background:var(--seal)}
+.dot.m{background:var(--green);border-radius:50%}
+.dot.t{background:var(--mute)}
+.dot.v{background:#2563eb}
+.thumb.vid{display:block}
+#walk{position:absolute;inset:0;background:#0c0c0b}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.hud>*{pointer-events:auto}
+.pill{background:rgba(16,16,14,.82);color:#f1ece0;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 12px}
+.hud select{background:rgba(16,16,14,.82);color:#f1ece0;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px;min-height:40px}
+.pad{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+.pad button{width:48px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(16,16,14,.7);color:#fff;font-size:18px;cursor:pointer;touch-action:none}
+.card{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(460px,calc(100% - 210px));background:#f6f2e8;color:#1d1b17;border-radius:10px;padding:16px 18px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card p{margin:0 0 8px}
+.card .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;cursor:pointer;color:#1d1b17;width:40px;height:40px}
+.intro{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,9,.72);color:#f1ece0;padding:16px}
+.intro div{max-width:440px;text-align:left}
+.intro h2{font-size:28px;line-height:1.15;margin:0 0 10px}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:9}
+@media(max-width:1000px){#design{grid-template-columns:200px minmax(0,1fr) 280px}}
+@media(max-width:760px){body{overflow:auto}.app{height:auto;min-height:100%}main{min-height:calc(100svh - 120px)}#design{grid-template-columns:1fr;grid-template-rows:auto;height:auto}.planbox{order:-1;height:58svh}aside.left,aside.right{border:0;border-top:1px solid var(--line)}#walk{position:fixed;top:0;bottom:0}.card{max-width:calc(100% - 32px);bottom:190px}}
+</style>
+
+<div class="app">
+<header>
+  <div class="brand">Exhibition <span>Builder</span></div>
+  <input id="exTitle" aria-label="Exhibition title" value="">
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="mDesign" aria-pressed="true">Design</button>
+    <button id="mWalk" aria-pressed="false">Walk through</button>
+  </div>
+  <button class="btn" id="bSample">Load sample</button>
+  <button class="btn" id="bNew">New exhibition</button>
+  <button class="btn primary" id="bMine">Current exhibitions</button>
+  <button class="btn" id="bExport">Save to file</button>
+  <button class="btn" id="bImport">Open file</button>
+  <input type="file" id="fOpen" accept=".exhibition" hidden>
+</header>
+<main>
+  <section id="design">
+    <aside class="left">
+      <h2>Build</h2>
+      <div class="stackb">
+        <button class="btn" id="tSelect" aria-pressed="true">Select and move</button>
+        <button class="btn" id="tRoom" aria-pressed="false">Draw a room</button>
+      </div>
+      <h3>Add to the selected room</h3>
+      <div class="stackb">
+        <button class="btn" id="aImg">Upload image</button>
+        <button class="btn" id="aGlb">Upload 3D model (.glb)</button>
+        <button class="btn" id="aVid">Upload video (.mp4)</button>
+        <button class="btn" id="aTxt">Add wall text or colour panel</button>
+        <button class="btn" id="aCase">Add wall case for 3D models</button>
+      </div>
+      <input type="file" id="fImg" accept="image/*" multiple hidden>
+      <input type="file" id="fGlb" accept=".glb,model/gltf-binary" hidden>
+      <input type="file" id="fVid" accept="video/mp4,video/webm" hidden>
+      <p class="hint">Rooms that share at least 3 m of wall get a doorway. Images and wall texts snap to the nearest wall when you drag them. 3D models stand on the floor.</p><p class="hint">To make an L-shaped or other irregular room, draw two or more rooms that touch. Select one, and under “Doors” choose “Join into one space”. The wall between them disappears.</p>
+      <h3>In this exhibition</h3>
+      <ul class="list" id="itemList"></ul>
+    </aside>
+    <div class="planbox"><svg id="plan" aria-label="Floor plan"></svg><div class="status" id="status"></div><div class="status cloud" id="cloud">Saved in this browser only.</div></div>
+    <aside class="right" id="props"></aside>
+  </section>
+  <section id="walk" hidden>
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <span class="pill" id="roomName">Room</span><span class="pill" id="zoomNote" hidden></span>
+      <select id="goRoom" aria-label="Go to room"></select>
+      <button class="btn" id="backDesign" style="margin-left:auto">Back to design</button>
+    </div>
+    <div class="pad" aria-label="Walk controls">
+      <span></span><button data-k="f" aria-label="Forward">▲</button><span></span>
+      <button data-k="l" aria-label="Turn left">◀</button><button data-k="b" aria-label="Back">▼</button><button data-k="r" aria-label="Turn right">▶</button>
+    </div>
+    <div class="card" id="card" hidden></div>
+    <div class="intro" id="intro"><div><h2 id="introTitle">Exhibition</h2><p>Drag to look around. Hold the right mouse button and drag up or down to look up or down (or press Q and E). Walk with the arrow keys, W A S D, or the buttons. Scroll to zoom in on a work. Click a work to read its label.</p><button class="btn primary" id="enter">Enter the exhibition</button></div></div>
+  </section>
+</main>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONT='"Noto Sans","Noto Sans TC",sans-serif';
+let S=null, URLS={}, sel=null, tool='select', drag=null, VB=null;
+
+/* ---------- storage (this browser only) ---------- */
+const DB={db:null,
+ open(){return new Promise(res=>{try{const r=indexedDB.open('exhibition-builder',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>res()}catch(e){res()}})},
+ get(k){return new Promise(res=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})},
+ put(k,v){try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}},
+ clear(){try{const os=this.db.transaction('kv','readwrite').objectStore('kv'),q=os.openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;if(!String(c.key).startsWith('save:'))c.delete();c.continue()}}catch(e){}},
+ saves(){return new Promise(res=>{const out=[];try{const q=this.db.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return res(out);if(String(c.key).startsWith('save:'))out.push(c.value);c.continue()};q.onerror=()=>res(out)}catch(e){res(out)}})},
+ putWait(k,v){return new Promise((res,rej)=>{try{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)}catch(e){rej(e)}})},
+ del(k){try{this.db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}}};
+let saveT=0;
+let REV=0;
+function save(){S.rev=REV=Math.max(REV,S.rev||0)+1;clearTimeout(saveT);saveT=setTimeout(()=>{DB.put('state',JSON.stringify(S));cloudSave()},800)}
+
+/* ---------- online save (artifact database + asset store) ---------- */
+const CLOUD={db:null,as:null,ref:null,map:{},ready:false,busy:false,again:false};
+const OKT=/^(image\/(png|jpeg|gif|webp)|video\/(mp4|webm))$/;
+function setCloud(m){const e=$('#cloud');if(e)e.textContent=m}
+function assetIds(){return [...new Set([...S.items.map(i=>i.asset),...S.rooms.flatMap(r=>[r.wallImg,r.floorImg,r.ceilImg])].filter(Boolean))]}
+const toB64=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=rej;f.readAsDataURL(b)});
+function fromB64(t,type){const bin=atob(t.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})}
+async function upAsset(aid){
+  const src=(S.assetSrc||{})[aid];if(src){CLOUD.map[aid]={src};return}
+  const b=await DB.get('asset:'+aid);if(!b)return;
+  if(OKT.test(b.type)&&b.size<19.5e6){const r=await CLOUD.as.upload(b);CLOUD.map[aid]={ids:[r.id],type:b.type};return}
+  const t=await toB64(b),ids=[];for(let i=0;i<t.length;i+=15e6){const r=await CLOUD.as.upload(new Blob([t.slice(i,i+15e6)],{type:'text/plain'}),{type:'text/plain'});ids.push(r.id)}
+  CLOUD.map[aid]={ids,type:b.type||'application/octet-stream',b64:1}}
+async function downAsset(aid,e){
+  const parts=e.src?[].concat(e.src):e.ids.map(id=>'/_blob/'+id),b64=e.src?String([].concat(e.src)[0]).includes('base64'):e.b64;
+  if(!b64){const r=await fetch(parts[0]);if(!r.ok)throw 0;return await r.blob()}
+  let t='';for(const u of parts){const r=await fetch(u);if(!r.ok)throw 0;t+=(await r.text()).trim()}
+  return fromB64(t,e.type||(String(parts[0]).includes('glb')?'model/gltf-binary':''))}
+async function cloudSave(){
+  if(!CLOUD.ready)return;if(CLOUD.busy){CLOUD.again=true;return}CLOUD.busy=true;
+  try{const need=assetIds().filter(a=>!CLOUD.map[a]);let n=0;
+    for(const a of need){setCloud(`Saving online: file ${++n} of ${need.length}…`);try{await upAsset(a)}catch(e){toast('One file could not be saved online ('+(e&&e.code||'error')+').')}}
+    const keep={};assetIds().forEach(a=>{if(CLOUD.map[a])keep[a]=CLOUD.map[a]});CLOUD.map=keep;
+    await CLOUD.ref.set({json:JSON.stringify(S),map:JSON.stringify(CLOUD.map),rev:S.rev||0,savedAt:new Date().toISOString()});
+    setCloud('Saved online.')}
+  catch(e){setCloud('Not saved online yet. Your work is still saved in this browser.')}
+  CLOUD.busy=false;if(CLOUD.again){CLOUD.again=false;cloudSave()}}
+async function applyRemote(d){
+  let st,map;try{st=JSON.parse(d.json);map=JSON.parse(d.map||'{}')}catch(e){return}
+  CLOUD.map=map;S=st;S.rev=d.rev||0;REV=Math.max(REV,S.rev);DB.put('state',JSON.stringify(S));
+  if(sel&&!(sel.kind=='room'?R(sel.id):S.items.find(i=>i.id==sel.id)))sel=null;
+  refresh();if(mode=='walk')buildWorld();
+  const need=Object.entries(map).filter(([aid])=>!URLS[aid]);if(!need.length){setCloud('Saved online.');return}
+  let done=0,rt=null;const redraw=()=>{clearTimeout(rt);rt=setTimeout(()=>{refresh();if(mode=='walk')buildWorld()},400)};
+  setCloud(`Loading online files: 0 of ${need.length}…`);
+  await Promise.all(need.map(async([aid,e])=>{try{let b=await DB.get('asset:'+aid);if(!b){b=await downAsset(aid,e);DB.put('asset:'+aid,b)}URLS[aid]=URL.createObjectURL(b);redraw()}catch(_){}setCloud(`Loading online files: ${++done} of ${need.length}…`)}));
+  setCloud('Saved online.')}
+async function cloudStart(){
+  try{CLOUD.db=await window.claude?.use?.('db');CLOUD.as=await window.claude?.use?.('assets')}catch(e){}
+  if(!CLOUD.db||!CLOUD.as){setCloud('Saved in this browser only.');return}
+  CLOUD.ref=CLOUD.db.doc('exhibition/current');setCloud('Connecting…');
+  let snap=null;try{snap=await Promise.race([CLOUD.ref.get(),new Promise((_,j)=>setTimeout(j,10000))])}catch(e){setCloud('Online saving is not reachable. Trying again…');setTimeout(cloudStart,8000);return}
+  const d=snap&&snap.exists?snap.data():null;REV=Math.max(REV,S.rev||0);
+  if(d&&(d.rev||0)>(S.rev||0))await applyRemote(d);else if(d)CLOUD.map=JSON.parse(d.map||'{}');
+  CLOUD.ready=true;
+  if(!d||(S.rev||0)>(d.rev||0))cloudSave();else setCloud('Saved online.');
+  CLOUD.ref.onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(x&&(x.rev||0)>(S.rev||0)&&!CLOUD.busy)applyRemote(x)},()=>{});
+}
+function putAsset(id,blob){URLS[id]=URL.createObjectURL(blob);DB.put('asset:'+id,blob)}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- geometry ---------- */
+const R=id=>S.rooms.find(r=>r.id==id);
+const sideLen=(r,s)=>s=='n'||s=='s'?r.w:r.h;
+function openings(r,side,noSkip){
+  const out=[];
+  S.rooms.forEach(o=>{ if(o===r)return; let a,b;
+    if(side=='n'&&o.y+o.h==r.y){a=Math.max(r.x,o.x);b=Math.min(r.x+r.w,o.x+o.w);a-=r.x;b-=r.x}
+    else if(side=='s'&&o.y==r.y+r.h){a=Math.max(r.x,o.x);b=Math.min(r.x+r.w,o.x+o.w);a-=r.x;b-=r.x}
+    else if(side=='w'&&o.x+o.w==r.x){a=Math.max(r.y,o.y);b=Math.min(r.y+r.h,o.y+o.h);a-=r.y;b-=r.y}
+    else if(side=='e'&&o.x==r.x+r.w){a=Math.max(r.y,o.y);b=Math.min(r.y+r.h,o.y+o.h);a-=r.y;b-=r.y}
+    else return;
+    if(!noSkip&&doorShape(r.id,o.id)=='none')return;
+    const L=b-a;if(doorShape(r.id,o.id)=='open'&&L>.1){out.push([a,b,o.id]);return}if(noSkip&&L>=1&&L<3){out.push([a,b,o.id]);return} if(L>=3){const c=(a+b)/2,d=Math.min(doorShape(r.id,o.id)=='moon'?2.9:2.4,L-1);out.push([c-d/2,c+d/2,o.id])}
+  });
+  if(r.entry===side){const c=sideLen(r,side)/2;out.push([c-1.2,c+1.2])}
+  return out.sort((p,q)=>p[0]-q[0]);
+}
+const doorKey=(a,b)=>[a,b].sort().join('|'),doorShape=(a,b)=>(S.doors||{})[doorKey(a,b)]||'';
+function solids(r,side){let segs=[],t=0;openings(r,side).forEach(([a,b])=>{if(a>t)segs.push([t,a]);t=Math.max(t,b)});const L=sideLen(r,side);if(L>t)segs.push([t,L]);return segs}
+function at(r,side,t){ // point on wall + inward normal
+  if(side=='n')return{x:r.x+t,y:r.y,nx:0,ny:1};
+  if(side=='s')return{x:r.x+t,y:r.y+r.h,nx:0,ny:-1};
+  if(side=='w')return{x:r.x,y:r.y+t,nx:1,ny:0};
+  return{x:r.x+r.w,y:r.y+t,nx:-1,ny:0};
+}
+const caseOf=it=>it.type=='model'&&it.incase?S.items.find(c=>c.id==it.incase&&c.type=='case'):null;
+function slotPos(c,k){const r=R(c.room);if(!r)return null;const n=c.n||3,W=c.w,t=Math.min(c.t,sideLen(r,c.side))-W/2+(k+.5)*W/n,p=at(r,c.side,t),d=.12+(c.depth||.6)*.5;return{x:p.x+p.nx*d,y:p.y+p.ny*d,nx:p.nx,ny:p.ny}}
+function itemPos(it){const c=caseOf(it);if(c){it.room=c.room;return slotPos(c,Math.min(it.slot||0,(c.n||3)-1))}const r=R(it.room);if(!r)return null;
+  if(it.mount=='wall'){const p=at(r,it.side,Math.min(it.t,sideLen(r,it.side)));return p}
+  return{x:r.x+Math.min(it.fx,r.w),y:r.y+Math.min(it.fy,r.h)}}
+function snapWall(px,py,half){
+  let best=null;
+  S.rooms.forEach(r=>['n','s','w','e'].forEach(side=>solids(r,side).forEach(([a,b])=>{
+    if(b-a<0.4)return;
+    const p0=at(r,side,0),horiz=side=='n'||side=='s';
+    let t=horiz?px-r.x:py-r.y; const lo=a+Math.min(half,(b-a)/2),hi=b-Math.min(half,(b-a)/2); t=Math.max(lo,Math.min(hi,t));
+    const q=at(r,side,t); let d=Math.hypot(px-q.x,py-q.y);
+    const inside=px>=r.x&&px<=r.x+r.w&&py>=r.y&&py<=r.y+r.h; if(!inside)d+=0.5;
+    if(!best||d<best.d)best={d,room:r.id,side,t};
+  })));
+  return best;
+}
+function roomAt(x,y){return S.rooms.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)}
+const overlaps=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+function freeSpot(r){ // first wall gap for a new wall item
+  for(const side of ['n','e','s','w'])for(const [a,b] of solids(r,side)){
+    const used=S.items.filter(i=>i.mount=='wall'&&i.room==r.id&&i.side==side).map(i=>[i.t-i.w/2-.3,i.t+i.w/2+.3]);
+    for(let t=a+0.9;t<=b-0.9;t+=0.5){if(!used.some(([p,q])=>t>p-0.6&&t<q+0.6))return{side,t}}}
+  return{side:'n',t:r.w/2};
+}
+
+/* ---------- captions (CMOS style) ---------- */
+function caption(it){
+  if(it.type=='text')return'';
+  const parts=[];
+  const head=[it.artist?esc(it.artist):'', it.title?'<i>'+esc(it.title)+'</i>':'', it.date?esc(it.date):''].filter(Boolean).join(', ');
+  if(head)parts.push(head+'.');
+  const md=[it.medium,it.dims].filter(Boolean).map(esc).join(', ');
+  if(md)parts.push(md+'.');
+  if(it.coll)parts.push(esc(it.coll)+'.');
+  return parts.join(' ').replace(/\.\./g,'.');
+}
+
+/* ---------- plan ---------- */
+const svg=$('#plan');
+function fitView(){
+  if(!S.rooms.length){VB={x:-2,y:-2,w:34,h:22};return}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.rooms.forEach(r=>{x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});
+  const m=4;VB={x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m};
+  const box=svg.getBoundingClientRect(),ar=box.width/Math.max(1,box.height);
+  if(VB.w/VB.h<ar){const w=VB.h*ar;VB.x-=(w-VB.w)/2;VB.w=w}else{const h=VB.w/ar;VB.y-=(h-VB.h)/2;VB.h=h}
+}
+function drawPlan(){
+  if(!drag)fitView();
+  svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+  svg.classList.toggle('drawing',tool=='room');
+  let h=`<defs><pattern id="g1" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="var(--grid)" stroke-width=".04"/></pattern><pattern id="g5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#g1)"/><path d="M5 0H0V5" fill="none" stroke="var(--line)" stroke-width=".06"/></pattern></defs>`;
+  h+=`<rect x="${Math.floor(VB.x/5)*5}" y="${Math.floor(VB.y/5)*5}" width="${VB.w+10}" height="${VB.h+10}" fill="url(#g5)" data-bg="1"/>`;
+  S.rooms.forEach(r=>{
+    const s=sel&&sel.kind=='room'&&sel.id==r.id;
+    h+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--room)" ${s?'stroke="var(--seal)" stroke-width=".12" stroke-dasharray=".4 .25"':''} data-room="${r.id}" style="cursor:move"/>`;
+    h+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${esc(r.floor)}" opacity=".12" pointer-events="none"/>`;
+  });
+  S.rooms.forEach(r=>['n','s','w','e'].forEach(side=>solids(r,side).forEach(([a,b])=>{const p=at(r,side,a),q=at(r,side,b);
+    h+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="var(--ink)" stroke-width=".22" stroke-linecap="square" pointer-events="none"/>`})));
+  S.rooms.forEach(r=>{ if(r.entry){const c=sideLen(r,r.entry)/2,p=at(r,r.entry,c);h+=`<text x="${p.x-p.nx*1.2}" y="${p.y-p.ny*1.2+.35}" font-size=".9" text-anchor="middle" fill="var(--seal)" pointer-events="none">Entrance</text>`}
+    const fs=Math.max(.6,Math.min(1.1,r.w*.85/(String(r.name).length*.55+.1)));
+    h+=`<text x="${r.x+r.w/2}" y="${r.y+r.h/2}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="var(--mute)" pointer-events="none">${esc(r.name)}</text>`;
+    if(sel&&sel.kind=='room'&&sel.id==r.id)h+=`<rect x="${r.x+r.w-.45}" y="${r.y+r.h-.45}" width=".9" height=".9" fill="var(--seal)" data-handle="${r.id}" style="cursor:nwse-resize"/>`;
+  });
+  S.items.forEach((it,i)=>{const p=itemPos(it);if(!p)return;const s=sel&&sel.kind=='item'&&sel.id==it.id;
+    const col=it.type=='text'?(it.bg&&!it.title&&!it.label?it.bg:'var(--mute)'):it.type=='model'?'var(--green)':it.type=='video'?'#2563eb':'var(--seal)';
+    if(it.mount=='wall'){const horiz=it.side=='n'||it.side=='s',w=it.w,th=it.type=='case'?(it.depth||.6):.26,off=it.type=='case'?.12+th/2:.3,x=p.x+p.nx*off-(horiz?w/2:th/2),y=p.y+p.ny*off-(horiz?th/2:w/2);
+      h+=`<rect x="${x}" y="${y}" width="${horiz?w:th}" height="${horiz?th:w}" fill="${it.type=='case'?'#b9b2a3':col}" ${s?'stroke="var(--ink)" stroke-width=".1"':''} data-item="${it.id}" style="cursor:grab"><title>${esc(it.title||'Untitled')}</title></rect>`;
+      h+=`<text x="${p.x+p.nx*1}" y="${p.y+p.ny*1+.25}" font-size=".62" text-anchor="middle" fill="${col}" pointer-events="none">${i+1}</text>`}
+    else{const z=caseOf(it)?Math.min(.32,Math.max(.2,(it.size||1)*.4)):Math.max(.5,(it.size||1)*.5);
+      h+=`<rect x="${p.x-z}" y="${p.y-z}" width="${2*z}" height="${2*z}" rx="${it.plinth?0.05:z}" fill="${col}" fill-opacity=".85" ${s?'stroke="var(--ink)" stroke-width=".1"':''} ${caseOf(it)?'stroke="#fff" stroke-width=".06"':''} data-item="${it.id}" style="cursor:grab" transform="rotate(${it.rot||0} ${p.x} ${p.y})"><title>${esc(it.title||'Untitled')}</title></rect>`;
+      h+=`<text x="${p.x}" y="${p.y+.22}" font-size=".62" text-anchor="middle" fill="#fff" class="on" pointer-events="none">${i+1}</text>`}
+  });
+  if(drag&&drag.kind=='draw'&&drag.r){const r=drag.r;h+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--seal)" fill-opacity=".1" stroke="var(--seal)" stroke-width=".1"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2}" font-size="1" text-anchor="middle" fill="var(--seal)">${r.w} × ${r.h} m</text>`}
+  svg.innerHTML=h;
+  const st=tool=='room'?'Drag on the grid to draw a room. Each square is 1 m.':S.rooms.length?`${S.rooms.length} rooms, ${S.items.length} works and texts. Saved in this browser.`:'Start with “Draw a room” or “Load sample”.';
+  $('#status').textContent=st;
+}
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y}}
+svg.addEventListener('pointerdown',e=>{
+  const p=svgPt(e),t=e.target;
+  if(tool=='room'){const x=Math.round(p.x),y=Math.round(p.y);drag={kind:'draw',x0:x,y0:y,r:null};try{svg.setPointerCapture(e.pointerId)}catch(_){};return}
+  if(t.dataset.handle){const r=R(t.dataset.handle);drag={kind:'resize',r,orig:{...r}}}
+  else if(t.dataset.item){const it=S.items.find(i=>i.id==t.dataset.item);sel={kind:'item',id:it.id};drag={kind:'item',it,moved:false}}
+  else if(t.dataset.room){const r=R(t.dataset.room);sel={kind:'room',id:r.id};drag={kind:'room',r,orig:{...r},p0:p}}
+  else{sel=null;drag=null}
+  if(drag)try{svg.setPointerCapture(e.pointerId)}catch(_){};
+  drawPlan();drawProps();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=svgPt(e);
+  if(drag.kind=='draw'){const x=Math.round(p.x),y=Math.round(p.y);drag.r={x:Math.min(x,drag.x0),y:Math.min(y,drag.y0),w:Math.abs(x-drag.x0),h:Math.abs(y-drag.y0)}}
+  else if(drag.kind=='room'){const r=drag.r;r.x=drag.orig.x+Math.round(p.x-drag.p0.x);r.y=drag.orig.y+Math.round(p.y-drag.p0.y)}
+  else if(drag.kind=='resize'){const r=drag.r;r.w=Math.max(3,Math.round(p.x-r.x));r.h=Math.max(3,Math.round(p.y-r.y))}
+  else if(drag.kind=='item'){const it=drag.it;drag.moved=true;
+    if(it.mount=='wall'){const s=snapWall(p.x,p.y,it.w/2);if(s){it.room=s.room;it.side=s.side;it.t=+s.t.toFixed(2)}}
+    else{const r=roomAt(p.x,p.y);if(r){if(it.incase){delete it.incase;delete it.slot}it.room=r.id;it.fx=+(p.x-r.x).toFixed(2);it.fy=+(p.y-r.y).toFixed(2)}}}
+  drawPlan();
+});
+svg.addEventListener('pointerup',()=>{
+  if(!drag)return;
+  if(drag.kind=='draw'&&drag.r){const r=drag.r;
+    if(r.w>=3&&r.h>=3){if(S.rooms.some(o=>overlaps(o,r)))toast('Rooms cannot overlap. They may touch.');
+      else{const nr={id:uid(),name:'Room '+(S.rooms.length+1),...r,wall:'#ece8df',floor:'#8a6d4d',ceil:'#2a2926',wallPat:'plain',floorPat:'wood',hgt:4,light:1};if(!S.rooms.length)nr.entry='w';S.rooms.push(nr);sel={kind:'room',id:nr.id};setTool('select')}}
+    else toast('Make the room at least 3 × 3 m.')}
+  if(drag.kind=='room'||drag.kind=='resize'){const r=drag.r;if(S.rooms.some(o=>o!==r&&overlaps(o,r))){Object.assign(r,drag.orig);toast('Rooms cannot overlap. They may touch.')}}
+  drag=null;save();drawPlan();drawProps();drawList();
+});
+
+/* ---------- side panels ---------- */
+function drawList(){
+  $('#itemList').innerHTML=S.items.map((it,i)=>`<li data-id="${it.id}"><span class="dot ${it.type=='model'?'m':it.type=='text'?'t':it.type=='video'?'v':''}"></span><span>${i+1}. ${esc(it.title||'Untitled')}<br><small>${esc(R(it.room)?.name||'')}</small></span></li>`).join('')||'<li><small>Nothing yet.</small></li>';
+}
+$('#itemList').addEventListener('click',e=>{const li=e.target.closest('li[data-id]');if(!li)return;sel={kind:'item',id:li.dataset.id};drawPlan();drawProps()});
+const fld=(k,lab,v,type='text',extra='')=>`<label class="f">${lab}<input data-k="${k}" type="${type}" value="${esc(v??'')}" ${extra}></label>`;
+const area=(k,lab,v)=>`<label class="f">${lab}<textarea data-k="${k}">${esc(v??'')}</textarea></label>`;
+function drawProps(){
+  const P=$('#props');
+  if(sel&&sel.kind=='room'){const r=R(sel.id);if(!r){sel=null;return drawProps()}
+    P.innerHTML=`<h2>Room</h2>${fld('name','Room name',r.name)}${area('theme','Room theme (shown when visitors enter)',r.theme)}
+    <div class="row2">${fld('w','Width (m)',r.w,'number','min="3" step="1"')}${fld('h','Depth (m)',r.h,'number','min="3" step="1"')}</div>
+    <div class="row2">${fld('wall','Wall colour',r.wall,'color')}${fld('floor','Floor colour',r.floor,'color')}</div>
+    <div class="row2"><label class="f">Wall colour fades<select data-k="gradFrom"><option value="">No gradient</option>${['w','e','n','s'].map(d=>`<option value="${d}" ${r.gradFrom==d?'selected':''}>${{w:'From left to right',e:'From right to left',n:'From top to bottom',s:'From bottom to top'}[d]}</option>`).join('')}</select></label>${fld('wall2','Second wall colour',r.wall2||'#0f4c5c','color')}</div>
+    <div class="row2">${fld('hgt','Ceiling height (m)',r.hgt,'number','min="2.5" max="12" step="0.5"')}${fld('light','Light (0.3 to 2)',r.light,'number','min="0.3" max="2" step="0.1"')}</div><label class="chk"><input type="checkbox" data-k="spots" ${r.spots?'checked':''}> Dark room with a spotlight on each work</label>
+    <h3>Environment</h3>
+    <label class="f">Style preset<select id="preset"><option value="">Choose a preset…</option>${PRESETS.map((q,i)=>`<option value="${i}">${esc(q.name)}</option>`).join('')}</select></label>
+    <div class="row2"><label class="f">Wall surface<select data-k="wallPat">${WALLP.map(x=>`<option ${(r.wallPat||'plain')==x?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">Floor surface<select data-k="floorPat">${FLOORP.map(x=>`<option ${(r.floorPat||'plain')==x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+    ${fld('ceil','Ceiling colour',r.ceil||'#2a2926','color')}
+    <p class="hint" style="margin:0 0 6px">Or use your own image as a surface. It repeats like wallpaper.</p>
+    ${['wall','floor','ceil'].map(k=>`<div class="texrow"><span>${{wall:'Walls',floor:'Floor',ceil:'Ceiling'}[k]}</span>${r[k+'Img']&&URLS[r[k+'Img']]?`<img src="${URLS[r[k+'Img']]}" alt=""><button class="btn" data-rm="${k}">Remove</button>`:`<button class="btn" data-up="${k}">Upload image</button>`}</div>`).join('')}
+    ${fld('tile','Image repeats every (m)',r.tile||2,'number','min="0.25" step="0.25"')}
+    <p class="hint" style="margin:8px 0 6px">Give one wall a plain colour instead of the wall surface above.</p>
+    ${['n','e','s','w'].map(sd=>`<div class="texrow"><label class="chk" style="margin:0;flex:1"><input type="checkbox" data-sidechk="${sd}" ${r.sideCol&&r.sideCol[sd]?'checked':''}> ${{n:'Top wall',e:'Right wall',s:'Bottom wall',w:'Left wall'}[sd]}</label><input type="color" data-sidecol="${sd}" value="${esc((r.sideCol&&r.sideCol[sd])||'#8c8a85')}" style="width:56px"></div>`).join('')}
+    ${SAMPLE_FN?`<h3>Describe the room</h3><label class="f">Claude picks colours and surfaces from your words or a photo<textarea id="aiText" placeholder="A quiet Song-dynasty scholar’s studio with dark wood and paper screens"></textarea></label><div class="stackb"><button class="btn primary" id="aiGo">Apply description</button><button class="btn" id="aiPhoto">Match a photo</button></div><p class="hint" id="aiMsg"></p><input type="file" id="fPhoto" accept="image/*" hidden>`:''}
+    <h3>Doors</h3>
+    <label class="f">Entrance from outside<select data-k="entry"><option value="">None</option>${['n','e','s','w'].map(s=>`<option value="${s}" ${r.entry==s?'selected':''}>${{n:'Top wall',e:'Right wall',s:'Bottom wall',w:'Left wall'}[s]}</option>`).join('')}</select></label>
+    ${(()=>{const os=[...new Set(['n','s','w','e'].flatMap(sd=>openings(r,sd,true).map(o=>o[2]).filter(Boolean)))];return os.map(oid=>`<label class="f">Doorway to ${esc(R(oid)?.name||'next room')}<select data-door="${oid}"><option value="">Square opening</option><option value="moon" ${doorShape(r.id,oid)=='moon'?'selected':''}>Moon gate</option><option value="none" ${doorShape(r.id,oid)=='none'?'selected':''}>No doorway (solid wall)</option><option value="open" ${doorShape(r.id,oid)=='open'?'selected':''}>Join into one space (no wall)</option></select></label>`).join('')})()}
+    <button class="btn danger" id="del">Delete room and its contents</button>`;
+    bindProps(r,true);
+    const sideSet=(sd,on)=>{r.sideCol=r.sideCol||{};if(on)r.sideCol[sd]=P.querySelector(`[data-sidecol="${sd}"]`).value;else delete r.sideCol[sd];save()};
+    P.querySelectorAll('[data-sidechk]').forEach(el=>el.onchange=()=>sideSet(el.dataset.sidechk,el.checked));
+    P.querySelectorAll('[data-sidecol]').forEach(el=>el.oninput=()=>{const c=P.querySelector(`[data-sidechk="${el.dataset.sidecol}"]`);c.checked=true;sideSet(el.dataset.sidecol,true)});
+    P.querySelectorAll('[data-door]').forEach(el=>el.onchange=()=>{S.doors=S.doors||{};const k=doorKey(r.id,el.dataset.door);if(el.value)S.doors[k]=el.value;else delete S.doors[k];save();drawPlan()});return}
+  if(sel&&sel.kind=='item'){const it=S.items.find(i=>i.id==sel.id);if(!it){sel=null;return drawProps()}
+    let h=`<h2>${it.type=='case'?'Wall case':it.type=='model'?'3D model':it.type=='text'?'Wall text or colour panel':it.type=='video'?'Video':'Image'}</h2>`;
+    if(it.type=='video'&&URLS[it.asset])h+=`<video class="thumb vid" src="${URLS[it.asset]}" muted controls playsinline></video>`;
+    if(it.type=='image'&&URLS[it.asset])h+=`<img class="thumb" src="${URLS[it.asset]}" alt="">`;
+    if(it.type=='model')h+=`<p class="hint" style="margin:0 0 10px">${it.asset&&URLS[it.asset]?'Model file: '+esc(it.file||'model.glb'):'No model file yet. A grey stand-in shows in the walk-through.'}</p>`;
+    if(it.type=='case'){const inC=S.items.filter(m=>m.incase==it.id);
+      h+=fld('title','Case name (for your reference)',it.title)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="1" step="0.1"')}${fld('n','Number of spots (1 to 5)',it.n||3,'number','min="1" max="5" step="1"')}</div><div class="row2">${fld('shelf','Shelf height (m)',it.shelf||.9,'number','min="0.3" step="0.05"')}${fld('ch','Top of case (m)',it.ch||2.4,'number','min="1.2" step="0.1"')}</div><div class="row2">${fld('depth','Depth (m)',it.depth||.6,'number','min="0.3" step="0.05"')}${fld('bg','Inside colour',it.bg||'#ece7dc','color')}</div>
+      <p class="hint" style="margin:0 0 10px">${inC.length?'In this case: '+inC.map(m=>esc(m.title||'Untitled')+' (spot '+((m.slot||0)+1)+')').join(', ')+'.':'The case is empty.'} To fill a spot, keep the case selected and click “Upload 3D model (.glb)”, or choose this case in a model’s settings.</p>`}
+    else if(it.type=='text'){h+=fld('title','Heading',it.title)+area('label','Text',it.label)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="0.4" step="0.1"')}${fld('h','Height (m)',it.h||+(it.w*.75).toFixed(2),'number','min="0.3" step="0.1"')}</div><div class="row2">${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}${fld('bg','Background colour',it.bg||'#1d1c19','color')}</div><div class="row2">${fld('ink','Heading colour',it.ink||(lum(it.bg||'#1d1c19')<.55?'#f3eee2':'#1d1b17'),'color')}${fld('ink2','Text colour',it.ink2||(lum(it.bg||'#1d1c19')<.55?'#d9d3c4':'#3a3731'),'color')}</div><div class="row2"><label class="f">Frame shape<select data-k="shape">${[['','Rectangle'],['octagon','Octagonal garden window'],['round','Round window']].map(([v,l])=>`<option value="${v}" ${(it.shape||'')==v?'selected':''}>${l}</option>`).join('')}</select></label>${fld('rim','Window frame colour',it.rim||'#55524d','color')}</div><p class="hint" style="margin:-4px 0 10px">Leave the heading and text empty to make a plain colour panel.</p>`}
+    else{
+      h+=`<p class="hint" style="margin:0 0 6px">Visitor label preview</p><div class="cap" id="capPrev">${caption(it)||'<i>Fill in the fields below.</i>'}</div>`;
+      h+=fld('artist','Artist',it.artist)+fld('title','Title (shown in italics)',it.title)+fld('date','Date and period',it.date)+fld('medium','Medium and format',it.medium)+fld('dims','Dimensions',it.dims,'text','placeholder="24.2 × 60.1 cm"')+fld('coll','Collection',it.coll)+area('label','Label text for visitors',it.label);
+      if(it.type=='image'||it.type=='video')h+=`<div class="row2">${fld('w','Width on wall (m)',it.w,'number','min="0.2" step="0.1"')}${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}</div>${it.type=='image'?`<label class="chk"><input type="checkbox" data-k="back" ${it.back?'checked':''}> Use as a wall backdrop (no frame, other works hang in front)</label>`:''}`;
+      else{const cases=S.items.filter(c=>c.type=='case');if(cases.length)h+=`<label class="f">Place in a wall case<select id="caseSel"><option value="">No, stand on the floor</option>${cases.map(c=>Array.from({length:c.n||3},(_,k)=>`<option value="${c.id}:${k}" ${it.incase==c.id&&(it.slot||0)==k?'selected':''}>${esc(c.title||'Wall case')}, spot ${k+1}${S.items.some(m=>m!==it&&m.incase==c.id&&(m.slot||0)==k)?' (taken)':''}</option>`).join('')).join('')}</select></label>`;
+      h+=`<div class="row2">${fld('size','Size (m, longest side)',it.size,'number','min="0.05" step="0.05"')}${fld('rot','Turn (degrees)',it.rot,'number','step="15"')}</div><label class="chk"><input type="checkbox" data-k="plinth" ${it.plinth?'checked':''}> Show on a plinth</label><label class="chk"><input type="checkbox" data-k="spot" ${it.spot?'checked':''}> Warm spotlight</label><label class="chk"><input type="checkbox" data-k="vitrine" ${it.vitrine?'checked':''}> Glass vitrine</label>${it.plinth?fld('plinthCol','Plinth colour',it.plinthCol||'#f1ede4','color'):''}`;}
+    }
+    h+=area('note','Notes for the team (not shown to visitors)',it.note);
+    h+=`<div class="stackb">${it.type!='text'&&it.type!='case'?`<button class="btn" id="repl">${it.type=='model'?'Choose model file (.glb)':it.type=='video'?'Replace video':'Replace image'}</button>`:''}<button class="btn danger" id="del">Delete</button></div>`;
+    P.innerHTML=h;bindProps(it,false);return}
+  P.innerHTML=`<h2>Exhibition</h2>${area('intro','Introduction (shown before visitors enter)',S.intro)}
+  <h3>How to build</h3><ol class="hint" style="padding-left:18px;margin:0"><li>Draw rooms on the grid. Rooms that touch get a doorway.</li><li>Select a room, then upload images or 3D models into it.</li><li>Drag works along the walls. Fill in the label fields.</li><li>Open “Walk through” to visit the exhibition.</li></ol>
+  <p class="hint">Your work saves automatically while you build. To keep a version under a name, click “Current exhibitions”. These saves stay on this website in this browser. To send your exhibition to your teacher, or to move it to another computer, click “Save to file”. To open a saved file, click “Open file”.</p>`;
+  bindProps(S,false);
+}
+function bindProps(obj,isRoom){
+  const P=$('#props');
+  P.querySelectorAll('[data-k]').forEach(el=>{
+    el.addEventListener(el.type=='checkbox'||el.tagName=='SELECT'?'change':'input',()=>{
+      const k=el.dataset.k;let v=el.type=='checkbox'?el.checked:el.type=='number'?parseFloat(el.value):el.value;
+      if(el.type=='number'&&isNaN(v))return;
+      if(isRoom&&(k=='w'||k=='h')){const old=obj[k];obj[k]=Math.max(3,Math.round(v));if(S.rooms.some(o=>o!==obj&&overlaps(o,obj))){obj[k]=old;toast('That size would overlap another room.')}}
+      else obj[k]=v;
+      if(k=='entry'&&!v)delete obj.entry;if(k=='gradFrom'&&!v)delete obj.gradFrom;if(k=='gradFrom'&&v&&!obj.wall2)obj.wall2='#0f4c5c';
+      const cp=$('#capPrev');if(cp)cp.innerHTML=caption(obj)||'<i>Fill in the fields below.</i>';
+      save();drawPlan();if(k=='title')drawList();if(k=='plinth')drawProps();
+    });
+  });
+  const d=$('#del');if(d)d.onclick=()=>{if(isRoom){S.items=S.items.filter(i=>i.room!=obj.id);S.rooms=S.rooms.filter(r=>r!==obj)}else{S.items=S.items.filter(i=>i!==obj);S.items.forEach(m=>{if(m.incase==obj.id){delete m.incase;delete m.slot}})}sel=null;save();drawPlan();drawProps();drawList()};
+  const cs=$('#caseSel');if(cs)cs.onchange=()=>{const [cid,k]=cs.value.split(':');if(!cid){const r=R(obj.room);delete obj.incase;delete obj.slot;if(r&&obj.fx==null){obj.fx=r.w/2;obj.fy=r.h/2}}else{const c=S.items.find(i=>i.id==cid);S.items.forEach(m=>{if(m!==obj&&m.incase==cid&&(m.slot||0)==+k){delete m.incase;delete m.slot}});obj.incase=cid;obj.slot=+k;obj.room=c.room;if(obj.fx==null){obj.fx=1;obj.fy=1}}save();drawPlan();drawProps()};
+  const rp=$('#repl');if(rp)rp.onclick=()=>{replaceTarget=obj;(obj.type=='model'?$('#fGlb'):obj.type=='video'?$('#fVid'):$('#fImg')).click()};
+  if(!isRoom)return;
+  const ps=$('#preset');if(ps)ps.onchange=()=>{const q=PRESETS[ps.value];if(!q)return;const {name,...v}=q;Object.assign(obj,v);['wallImg','floorImg','ceilImg'].forEach(k=>delete obj[k]);save();drawPlan();drawProps();toast('Applied “'+name+'”. Open Walk through to see it.')};
+  P.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{texTarget={room:obj,key:b.dataset.up+'Img'};replaceTarget=null;$('#fImg').click()});
+  P.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{delete obj[b.dataset.rm+'Img'];save();drawProps()});
+  const ag=$('#aiGo');if(ag)ag.onclick=()=>aiApply(obj,null);
+  const ap=$('#aiPhoto');if(ap)ap.onclick=()=>$('#fPhoto').click();
+  const fp=$('#fPhoto');if(fp)fp.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const {blob}=await prepImage(f);aiApply(obj,blob)}catch(err){$('#aiMsg').textContent='Could not read that photo.'}};
+}
+let replaceTarget=null,texTarget=null,SAMPLE_FN=null;
+const WALLP=['plain','plaster','paper screens','wood panels','bamboo','stone'],FLOORP=['plain','wood','tatami','stone','gravel','concrete'];
+const PRESETS=[
+ {name:'White cube',wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',light:1.3,hgt:4.5},
+ {name:'Dark gallery',wall:'#2f302c',wallPat:'plaster',floor:'#3b2d22',floorPat:'wood',ceil:'#141412',light:.9,hgt:4},
+ {name:'Japanese tea room',wall:'#ece3cb',wallPat:'paper screens',floor:'#9f9a5e',floorPat:'tatami',ceil:'#7a6040',light:1.1,hgt:3},
+ {name:'Scholar’s studio',wall:'#5a4330',wallPat:'wood panels',floor:'#4a3526',floorPat:'wood',ceil:'#2a2420',light:1.1,hgt:3.5},
+ {name:'Bamboo pavilion',wall:'#7d9a52',wallPat:'bamboo',floor:'#a39d90',floorPat:'gravel',ceil:'#3b3226',light:1.3,hgt:4},
+ {name:'Stone hall',wall:'#9a948a',wallPat:'stone',floor:'#6e6a62',floorPat:'stone',ceil:'#3a3835',light:1.1,hgt:6}];
+async function aiApply(r,photo){
+  const msg=$('#aiMsg'),desc=($('#aiText')?.value||'').trim();
+  if(!desc&&!photo){msg.textContent='Write a short description first.';return}
+  msg.textContent='Thinking…';
+  const prompt=`You design rooms for a virtual art exhibition. ${photo?'Look at the attached photo and match its colours, materials and mood. ':''}Room description: "${desc||'(none, use the photo)'}". Reply with only a JSON object with these keys: "wall", "floor", "ceil" (hex colours such as "#a1b2c3"), "wallPat" (one of: ${WALLP.join(', ')}), "floorPat" (one of: ${FLOORP.join(', ')}), "light" (number from 0.5 to 1.8), "hgt" (ceiling height in metres, from 2.5 to 8), "why" (one short plain-English sentence on your choice).`;
+  try{const opts={modelTier:'quick'};if(photo)opts.images=[photo];
+    const v=await SAMPLE_FN.json(prompt,opts),hex=/^#[0-9a-f]{6}$/i;
+    ['wall','floor','ceil'].forEach(k=>{if(hex.test(v[k]))r[k]=v[k]});
+    if(WALLP.includes(v.wallPat))r.wallPat=v.wallPat;if(FLOORP.includes(v.floorPat))r.floorPat=v.floorPat;
+    if(+v.light)r.light=Math.max(.3,Math.min(2,+v.light));if(+v.hgt)r.hgt=Math.max(2.5,Math.min(12,+v.hgt));
+    ['wallImg','floorImg','ceilImg'].forEach(k=>delete r[k]);save();drawPlan();drawProps();
+    const m2=$('#aiMsg');if(m2)m2.textContent=(typeof v.why=='string'?v.why+' ':'')+'Open Walk through to see it.';
+  }catch(e){const m2=$('#aiMsg');if(m2)m2.textContent=e.code=='not_granted'?'Claude is not allowed on this page.':e.code=='rate_limited'?'Too many requests. Try again in a minute.':e.code=='images_unavailable'?'Photos cannot be sent here. Try a description.':'That did not work. Please try again.'}
+}
+
+/* ---------- adding things ---------- */
+function targetRoom(){let r=sel&&sel.kind=='room'?R(sel.id):sel&&sel.kind=='item'?R(S.items.find(i=>i.id==sel.id)?.room):null;if(!r)r=S.rooms[0];if(!r)toast('Draw a room first.');return r}
+function addItem(o){const it={id:uid(),title:'',artist:'',date:'',medium:'',dims:'',coll:'',label:'',note:'',...o};S.items.push(it);sel={kind:'item',id:it.id};save();drawPlan();drawProps();drawList();return it}
+function wallItem(r,o){const f=freeSpot(r);return addItem({mount:'wall',room:r.id,side:f.side,t:f.t,w:1.2,cy:1.6,...o})}
+$('#aTxt').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'text',title:'Wall text',label:'Write the room introduction here.',w:1.4,h:1.05,cy:1.6,bg:'#1d1c19'})};
+$('#aCase').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'case',title:'Wall case',w:4.2,n:3,shelf:.9,ch:2.4,depth:.6,bg:'#ece7dc'})};
+$('#aVid').onclick=()=>{replaceTarget=null;texTarget=null;if(targetRoom())$('#fVid').click()};
+function videoAspect(url){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.preload='metadata';v.onloadedmetadata=()=>res(v.videoWidth/v.videoHeight||16/9);v.onerror=()=>res(16/9);v.src=url})}
+$('#fVid').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>120e6)toast('This video is large. A short, compressed clip works best.');
+  const aid=uid();putAsset(aid,f);const aspect=await videoAspect(URLS[aid]);
+  if(replaceTarget){replaceTarget.asset=aid;replaceTarget.aspect=aspect;save();drawProps();replaceTarget=null;return}
+  const r=targetRoom();if(!r)return;wallItem(r,{type:'video',asset:aid,aspect,title:f.name.replace(/\.[^.]+$/,''),w:2.4,cy:1.9});};
+$('#aImg').onclick=()=>{replaceTarget=null;texTarget=null;if(targetRoom())$('#fImg').click()};
+$('#aGlb').onclick=()=>{replaceTarget=null;if(targetRoom())$('#fGlb').click()};
+async function prepImage(file){ // downscale large images, measure aspect
+  const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+  const W=img.naturalWidth,H=img.naturalHeight,max=2400;let blob=file;
+  if(Math.max(W,H)>max){const k=max/Math.max(W,H),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+  URL.revokeObjectURL(url);return{blob,aspect:W/H};
+}
+$('#fImg').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';
+  for(const f of files){try{const {blob,aspect}=await prepImage(f);const aid=uid();putAsset(aid,blob);
+    if(texTarget){texTarget.room[texTarget.key]=aid;texTarget=null;save();drawProps();return}
+    if(replaceTarget){replaceTarget.asset=aid;replaceTarget.aspect=aspect;save();drawProps();replaceTarget=null;continue}
+    const r=targetRoom();if(!r)return;wallItem(r,{type:'image',asset:aid,aspect,title:f.name.replace(/\.[^.]+$/,''),w:+Math.min(2.5,Math.max(0.6,aspect*1.1)).toFixed(1)})}
+    catch(err){toast('Could not read '+f.name)}}
+};
+$('#fGlb').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.glb$/i.test(f.name)){toast('Please choose a .glb file.');return}
+  if(f.size>60e6)toast('This model is large and may load slowly.');
+  const aid=uid();putAsset(aid,f);
+  if(replaceTarget){replaceTarget.asset=aid;replaceTarget.file=f.name;save();drawProps();replaceTarget=null;return}
+  const r=targetRoom();if(!r)return;
+  const sc0=sel&&sel.kind=='item'?S.items.find(i=>i.id==sel.id):null,cs0=sc0&&sc0.type=='case'?sc0:sc0&&caseOf(sc0);
+  if(cs0){let k=0;while(k<(cs0.n||3)&&S.items.some(m=>m.incase==cs0.id&&(m.slot||0)==k))k++;if(k<(cs0.n||3)){addItem({type:'model',mount:'floor',room:cs0.room,fx:1,fy:1,incase:cs0.id,slot:k,asset:aid,file:f.name,size:.3,rot:0,plinth:false,title:f.name.replace(/\.glb$/i,'')});toast('Placed in spot '+(k+1)+' of the case.');return}toast('The case is full, so the model stands on the floor.')}
+  addItem({type:'model',mount:'floor',room:r.id,fx:r.w/2,fy:r.h/2,asset:aid,file:f.name,size:1,rot:0,plinth:true,title:f.name.replace(/\.glb$/i,'')});
+};
+function setTool(t){tool=t;$('#tSelect').setAttribute('aria-pressed',t=='select');$('#tRoom').setAttribute('aria-pressed',t=='room');drawPlan()}
+$('#tSelect').onclick=()=>setTool('select');$('#tRoom').onclick=()=>setTool('room');
+$('#exTitle').oninput=e=>{S.title=e.target.value;save()};
+document.addEventListener('keydown',e=>{if(mode!='design'||!sel||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key=='Delete'||e.key=='Backspace'){const d=$('#del');if(d)d.click()}});
+
+/* ---------- sample content: the student outline ---------- */
+function standin(o){ // stand-in image: typeset characters, clearly marked
+  const H=600,W=Math.round(H*o.aspect),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle=o.bg||'#d8cba8';g.fillRect(0,0,W,H);
+  if(o.paint=='land'){g.fillStyle='#7f9a8a';g.beginPath();g.moveTo(W*.18,H*.8);g.lineTo(W*.3,H*.25);g.lineTo(W*.42,H*.8);g.fill();g.beginPath();g.ellipse(W*.72,H*.78,W*.14,H*.28,0,Math.PI,0);g.fill();g.fillStyle='#b5583a';for(let i=0;i<14;i++){g.fillRect(W*(.1+i*.06),H*.62,4,H*.16)}}
+  else if(o.paint=='scene'){g.strokeStyle='#5b4a32';g.lineWidth=5;for(let i=0;i<5;i++){g.beginPath();g.moveTo(W*(.05+i*.22),H*.05);g.lineTo(W*(.2+i*.22),H*.95);g.stroke()}g.fillStyle='#a84a3c';g.fillRect(W*.4,H*.45,W*.12,H*.3);g.fillStyle='#3e5f7a';g.fillRect(W*.6,H*.35,W*.1,H*.35)}
+  else if(o.paint=='pseudo'){let s=o.seed||7;const rnd=()=>(s=s*16807%2147483647)/2147483647;const cell=H/9;g.strokeStyle='#161410';g.lineCap='round';
+    for(let cx=W-cell*.9;cx>0;cx-=cell*1.1)for(let cy=cell*.3;cy<H-cell;cy+=cell){g.lineWidth=cell*.07;const n=3+Math.floor(rnd()*6);for(let k=0;k<n;k++){const x=cx+rnd()*cell*.7,y=cy+rnd()*cell*.7,h=rnd()<.5;g.beginPath();g.moveTo(x,y);g.lineTo(h?x+cell*.25+rnd()*cell*.3:x+(rnd()-.5)*cell*.1,h?y+(rnd()-.5)*cell*.08:y+cell*.2+rnd()*cell*.3);g.stroke()}}}
+  if(o.glyphs){const rows=o.rows||6,fs=H*.8/rows;g.fillStyle='rgba(22,20,16,.88)';g.font=`700 ${fs}px ${FONT}`;g.textAlign='center';g.textBaseline='top';
+    const ch=[...o.glyphs.replace(/\s/g,'')];let i=0;for(let x=W-fs*.9;x>fs*.3&&i<ch.length;x-=fs*1.25)for(let r=0;r<rows&&i<ch.length;r++)g.fillText(ch[i++],x,H*.06+r*fs*1.08)}
+  g.fillStyle='rgba(20,20,18,.78)';g.fillRect(0,H-46,W,46);g.fillStyle='#fff';g.font=`500 22px ${FONT}`;g.textAlign='left';g.textBaseline='middle';g.fillText('Stand-in. Replace with an image of the work.',14,H-23);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+const SAMPLE={title:'Calligraphy as Art and Identity',
+ intro:'Sample content from the student outline by Bella, Victoria and Daisy. All images are stand-ins. Room sizes and positions are guesses.',
+ rooms:[
+  {k:'p',name:'Prologue',x:0,y:0,w:10,h:8,entry:'w',wall:'#5a4330',wallPat:'wood panels',floor:'#4a3526',floorPat:'wood',ceil:'#2a2420',hgt:3.5,theme:'The four treasures of the scholar’s studio, and how to read a scroll.'},
+  {k:'s',name:'1. Five scripts',x:10,y:0,w:16,h:8,wall:'#e4dfd3',wallPat:'plaster',floor:'#7b6046',floorPat:'wood',theme:'From carved seal script to fluid cursive script.'},
+  {k:'o',name:'2. Orchid Pavilion',x:26,y:0,w:10,h:12,wall:'#3a3c36',wallPat:'plaster',floor:'#5d4834',floorPat:'wood',ceil:'#141412',light:1.2,theme:'One text, copied by many hands over 1,600 years.'},
+  {k:'b',name:'3. Across borders',x:26,y:12,w:10,h:10,wall:'#9a948a',wallPat:'stone',floor:'#6e6a62',floorPat:'stone',theme:'Classical Chinese as a shared written language in China and Korea.'},
+  {k:'g',name:'4. Word and image',x:12,y:14,w:14,h:8,wall:'#ece3cb',wallPat:'paper screens',floor:'#9f9a5e',floorPat:'tatami',ceil:'#7a6040',hgt:3.2,theme:'Writing and painting together, in Japan and China.'},
+  {k:'x',name:'5. Book from the Sky',x:0,y:8,w:12,h:14,wall:'#efe9da',wallPat:'plaster',floor:'#b8b2a7',floorPat:'concrete',ceil:'#efe9da',hgt:6,theme:'Characters that look readable, but are not.'}],
+ items:[
+  ['p','text','n',5,{title:'Calligraphy as Art and Identity',label:'For more than two thousand years, writing with a brush in classical Chinese was the mark of an educated person in China, Korea and Japan. This exhibition shows calligraphy as an art equal to painting.',w:1.8}],
+  ['p','text','s',6.5,{title:'How to read a scroll',label:'Read each column from top to bottom. Start at the right and move to the left. Look at the width of each stroke and the pressure of the brush.',w:1.6}],
+  ['p','model',null,null,{fx:3,fy:5,title:'The four treasures of the scholar’s studio',artist:'',medium:'Brush, ink stick, paper and inkstone',label:'Upload a .glb model here, for example a scanned inkstone.',note:'Objects not chosen in the outline. Needs a 3D model or photo.',size:.8,plinth:true}],
+  ['s','image','n',2,{g:{glyphs:'篆書',rows:3,aspect:.6},w:1.5,title:'Bronze inscription in seal script',date:'Western Zhou dynasty, ca. 11th–8th century BCE',medium:'Bronze',note:'Example not chosen in the outline. Collection to find.'}],
+  ['s','image','n',5,{g:{glyphs:'隸書簡牘',rows:4,aspect:.6,bg:'#c9b48a'},w:1.5,artist:'Unrecorded scribes',title:'Wooden slips with clerical script',date:'Qin–early Han dynasty, 3rd–2nd century BCE',medium:'Ink on wood',note:'Outline says “3rd c BCE wooden tablets”. Which slips?'}],
+  ['s','image','n',8,{g:{glyphs:'行書寒食帖',rows:5,aspect:.6},w:1.5,title:'Running script example',date:'Tang–Song dynasty',note:'Outline gives no example. Suggestion: Su Shi, Cold Food Observance, 1082, National Palace Museum, Taipei. Outline dates running script to “4th c BCE”; it usually dates from the Eastern Han (2nd century CE).'}],
+  ['s','image','n',11,{g:{glyphs:'古詩四帖',rows:4,aspect:.6},w:1.5,artist:'Attributed to Zhang Xu (active ca. 700–750)',title:'Four Ancient Poems',date:'Tang dynasty',medium:'Handscroll, ink on colored paper',coll:'Liaoning Provincial Museum, Shenyang',note:'The attribution to Zhang Xu is debated. Dimensions to confirm.'}],
+  ['s','image','n',14,{g:{glyphs:'九成宮醴泉銘',rows:6,aspect:.6,bg:'#2a2826'},w:1.5,artist:'Ouyang Xun (557–641)',title:'Inscription on the Sweet Wine Spring at Jiucheng Palace',date:'632, Tang dynasty',medium:'Ink rubbing of a stone stele',note:'The outline calls this a poem. It is a commemorative inscription (text by Wei Zheng). Rubbing edition to choose.'}],
+  ['s','text','s',8,{title:'What did it mean to write well?',label:'A literate person in premodern China was expected to write well with a brush. People believed that handwriting showed the writer’s character.',w:1.6}],
+  ['o','text','n',5,{title:'One text, many hands',label:'In 353 CE, Wang Xizhi wrote a preface for poems composed at the Orchid Pavilion. By tradition, Emperor Taizong of Tang had the original buried with him. We know it only from copies.',w:1.8}],
+  ['o','image','e',3.2,{g:{glyphs:'永和九年歲在癸丑暮春之初會于會稽山陰之蘭亭修禊事也群賢畢至少長咸集此地有崇山峻領茂林修竹',rows:6,aspect:2.85},w:3,cy:1.5,artist:'Feng Chengsu (active 7th century), after Wang Xizhi',title:'Preface to the Orchid Pavilion Poems',date:'Tang dynasty, 7th century',medium:'Handscroll, ink on paper',dims:'24.5 × 69.9 cm',coll:'Palace Museum, Beijing',note:'Outline gives the original date as 535 CE. The preface dates to 353 CE. Dimensions are mine; please check.'}],
+  ['o','image','e',8.6,{g:{paint:'land',aspect:2.48,bg:'#e0d4b6'},w:3,cy:1.5,artist:'Wen Zhengming (1470–1559)',title:'Elegant Gathering at the Orchid Pavilion',date:'Ming dynasty',medium:'Ink and color on paper',dims:'24.2 × 60.1 cm',coll:'Palace Museum, Beijing'}],
+  ['o','image','s',2,{g:{glyphs:'永和九年',rows:4,aspect:.5},w:1,artist:'Shen Yinmo (1883–1971)',title:'Copy of the Orchid Pavilion Preface',date:'1945',medium:'Ink on paper',note:'Format, size and collection to confirm.'}],
+  ['o','image','s',8.5,{g:{glyphs:'永和九年歲在',rows:3,aspect:1.3,bg:'#cdb88e'},w:1.4,artist:'Unrecorded writer',title:'Dunhuang manuscript with the opening lines of the Orchid Pavilion Preface',date:'Tang dynasty',medium:'Ink on paper',note:'Manuscript number and collection to find.'}],
+  ['b','text','s',1.8,{title:'Writing across borders',label:'Ming envoys and Joseon scholars did not share a spoken language. They shared classical Chinese script. In 1450 they wrote poems to each other.',w:1.4}],
+  ['b','image','e',4.5,{g:{glyphs:'奉使朝鮮倡和詩',rows:4,aspect:4.5},w:3.8,cy:1.5,artist:'Ni Qian (1415–1479), Jeong Inji (1396–1478) and Joseon scholars',title:'Poems Exchanged with Ming Envoys',date:'1450, Joseon dynasty',medium:'Handscroll, ink on paper',coll:'National Museum of Korea, Seoul',note:'Exact title in the museum record to confirm.'}],
+  ['b','image','s',6,{g:{glyphs:'大佛頂首楞嚴經',rows:4,aspect:4},w:3.4,cy:1.5,artist:'Yun Baek-ha',title:'Calligraphic handscroll with the Śūraṅgama Sutra',date:'Joseon dynasty, 18th century',medium:'Handscroll',note:'I could not identify this calligrapher. Need hanja name, dates and collection.'}],
+  ['g','text','n',7,{title:'Word and image',label:'The Genji scrolls pair kana calligraphy with painted scenes. Look for long and short vertical lines and changes in ink pressure.',w:1.6}],
+  ['g','image','s',3,{g:{glyphs:'源氏物語横笛',rows:3,aspect:1.3,bg:'#d9cfb4'},w:1.8,artist:'Unrecorded calligrapher',title:'The Tale of Genji Illustrated Scrolls',date:'ca. 1130, Heian period',medium:'Text leaf for the “Yokobue” chapter; ink, color, gold and silver on paper',coll:'Tokugawa Art Museum, Nagoya',note:'Outline says “Hiragama”; this should be hiragana (kana).'}],
+  ['g','image','s',7,{g:{paint:'scene',aspect:1.6,bg:'#d9cfb4'},w:2.4,artist:'Unrecorded artists',title:'The Tale of Genji Illustrated Scrolls',date:'ca. 1130, Heian period',medium:'Illustrated scene; ink and color on paper',coll:'Tokugawa Art Museum, Nagoya',note:'Which scene? Pairing it with the Yokobue text leaf would work.'}],
+  ['g','image','s',11,{g:{paint:'land',aspect:3.28},w:3,cy:1.5,artist:'Zhao Mengfu (1254–1322)',title:'Autumn Colors on the Qiao and Hua Mountains',date:'1296, Yuan dynasty',medium:'Handscroll, ink and color on paper',dims:'28.4 × 93.2 cm',coll:'National Palace Museum, Taipei',note:'Named in the outline as an example. Dimensions are mine; please check.'}],
+  ['x','text','w',4,{title:'Book from the Sky',label:'Xu Bing carved about four thousand characters that look Chinese but have no meaning. Here, readers and non-readers stand in the same place.',w:1.6}],
+  ['x','image','s',2,{g:{paint:'pseudo',aspect:.32,seed:11},w:1,cy:3,artist:'Xu Bing (b. 1955)',title:'Book from the Sky',date:'1987–91',medium:'Hand-printed books and ceiling and wall scrolls printed from wood letterpress type; ink on paper',coll:'Installed at the Metropolitan Museum of Art, New York, 2013–14',note:'The stand-in characters are random strokes, not Xu Bing’s. Outline says Met 2014; the show “Ink Art” ran Dec. 2013–Apr. 2014.'}],
+  ['x','image','s',4.5,{g:{paint:'pseudo',aspect:.32,seed:23},w:1,cy:3,artist:'Xu Bing (b. 1955)',title:'Book from the Sky',date:'1987–91',medium:'Wall scroll; ink on paper'}],
+  ['x','image','s',7,{g:{paint:'pseudo',aspect:.32,seed:37},w:1,cy:3,artist:'Xu Bing (b. 1955)',title:'Book from the Sky',date:'1987–91',medium:'Wall scroll; ink on paper'}],
+  ['x','image','s',9.5,{g:{paint:'pseudo',aspect:.32,seed:51},w:1,cy:3,artist:'Xu Bing (b. 1955)',title:'Book from the Sky',date:'1987–91',medium:'Wall scroll; ink on paper'}],
+  ['x','model',null,null,{fx:6,fy:9,title:'Book from the Sky (books on the floor)',artist:'Xu Bing (b. 1955)',date:'1987–91',medium:'Hand-printed books',label:'Upload a .glb of open books to fill the floor.',size:2,plinth:false}]
+ ]};
+async function loadSample(){
+  await (document.fonts?.load(`700 40px ${FONT}`,'永和九年蘭亭篆書').catch(()=>{}));
+  const ids={};S={title:SAMPLE.title,intro:SAMPLE.intro,rooms:[],items:[]};URLS={};DB.clear();
+  SAMPLE.rooms.forEach(r=>{const id=uid();ids[r.k]=id;const {k,...rest}=r;S.rooms.push({id,hgt:4,light:1,...rest})});
+  for(const [rk,type,side,t,o] of SAMPLE.items){const {g,...rest}=o;
+    const it={id:uid(),type,room:ids[rk],title:'',artist:'',date:'',medium:'',dims:'',coll:'',label:'',note:'',cy:1.6,...rest};
+    if(type=='model'){it.mount='floor';it.rot=0}else{it.mount='wall';it.side=side;it.t=t}
+    if(g){const aid=uid();putAsset(aid,await standin(g));it.asset=aid;it.aspect=g.aspect}
+    S.items.push(it)}
+  sel=null;save();refresh();
+}
+
+const CERAMICS={title:'From Kiln Light to Ocean Blue 从窑火微光到海上青蓝',
+ intro:'Group project by Clyde Tu and Yumeng Zhang. Photos come from the students’ document. Room sizes, colours and wall positions follow the approved spatial plan.',
+ base:'samples/ceramics/',
+ rooms:[
+  {k:'o',name:'Kiln Light',x:0,y:0,w:8,h:8,entry:'w',wall:'#2b211b',wallPat:'plaster',floor:'#3d2f26',floorPat:'wood',ceil:'#1a1512',light:.8,theme:'Overview. Craftsmanship as material wisdom, from the Tang to the Ming dynasty.'},
+  {k:'t',name:'Tang',x:8,y:0,w:10,h:8,wall:'#9a6a35',wallPat:'plaster',floor:'#4a3526',floorPat:'wood',ceil:'#2a2018',light:1.1,theme:'Experimenting with fire: colour, form and material discovery.'},
+  {k:'s',name:'Song',x:18,y:0,w:12,h:8,wall:'#9caa98',wallPat:'plaster',floor:'#c9bfae',floorPat:'wood',ceil:'#e3e0d6',light:1,theme:'Refining perfection: glaze, control and the mastery of ceramic form.'},
+  {k:'y',name:'Yuan',x:20,y:8,w:10,h:10,wall:'#33297a',wallPat:'plain',floor:'#5a524c',floorPat:'wood',ceil:'#1e1c22',light:1,spots:true,hgt:4.5,theme:'The beginning of blue and white, and dragons across the sea.'},
+  {k:'m',name:'Ming',x:4,y:9,w:16,h:10,wall:'#1d2f6b',wall2:'#0f4c5c',gradFrom:'e',wallPat:'plaster',floor:'#5b4636',floorPat:'wood',ceil:'#141a24',light:1.25,theme:'Court and craft: porcelain goes global as cargo.'}],
+ items:[
+  ['o','image','n',4,{src:'title.jpg',aspect:2.94,w:6,cy:2.1,title:'From Kiln Light to Ocean Blue (title wall)',label:'The letters are filled with details of the Tang sancai horse and the Xuande dragon jar.',note:'Title wall design. The horse photo is low resolution; a larger photo would sharpen the letters.'}],
+  ['o','text','s',4,{title:'From Kiln Light to Ocean Blue',label:'Craftsmanship is a manifestation and evolution of material wisdom and everyday wisdom. From the Tang to the Ming dynasty, potters explored new materials, firing methods and glazes. “Kiln Light” stands for the workshops of the Tang and Song. “Ocean Blue” stands for the cobalt blue of Yuan and Ming porcelain, and for the sea trade that carried it across the world.',w:2.6,h:2,cy:1.7,bg:'#1a1512',note:'Shortened from the students’ overview. Their sentence about “the modern art concept of investment” is left out because it is unclear.'}],
+  ['t','text','w',1.4,{title:'Tang: Experimenting with Fire',label:'Tang potters tested the limits of clay and glaze. Sancai lead glazes ran and mixed in the kiln, while Yue celadon showed a new control over high firing.',w:1.6,h:1.3,bg:'#2a2018'}],
+  ['t','model',null,null,{fx:5,fy:4,rot:90,src:'horse.glb',file:'Glazed_Ceramic_Horse.glb',size:.85,plinth:true,plinthCol:'#3a2c22',vitrine:true,spot:true,title:'Sancai-Glazed Horse 唐三彩马俑',artist:'Unknown artist',date:'Tang dynasty (618–907), late 7th–first half of the 8th century',medium:'Earthenware with three-colour (sancai) glaze and pigment',dims:'H. 73.7 cm, W. 81.3 cm',coll:'',label:'Made as a mingqi (burial object), this horse shows how Tang potters used low-fired lead glazes in amber, green and cream. Horses stood for military power, wealth and the Silk Road.',note:'3D model supplied by Yutong, shown in a glass vitrine on a central plinth. The model is an interpretive reconstruction made from three reference images, and its scale is approximate. Collection not given in the document.'}],
+  ['t','text','s',3,{title:'',label:'',w:1.6,h:2.4,cy:1.6,bg:'#9caa98',note:'Celadon niche behind the Yue bowl.'}],
+  ['t','image','s',3,{src:'yue.jpg',aspect:1.043,w:1,cy:1.6,title:'Celadon Begonia-Shaped Bowl 越窑青瓷海棠式碗',artist:'Unknown artist',date:'Tang dynasty (618–907)',medium:'Stoneware with celadon glaze, Yue kilns, Zhejiang Province',dims:'H. 10.8 cm, mouth 23.3 × 32.2 cm',coll:'',label:'The four-lobed rim recalls a begonia flower. The soft green glaze imitates jade and points ahead to Song celadon.',note:'The document calls this porcelain; Yue ware is normally described as stoneware. Collection not given.'}],
+  ['s','text','w',1.4,{title:'Song: Refining Perfection',label:'Song potters gained precise control of clay, kiln and glaze. Restraint, balance and subtle surface effects replaced bold experiment.',w:1.6,h:1.3,bg:'#e9e6dc'}],
+  ['s','case','n',8.4,{title:'Song wall case',w:5,n:3,shelf:.9,ch:2.4,depth:.6,bg:'#ece7dc',note:'Three spots for 3D models of Song wares. Select the case and upload a .glb to fill the next spot.'}],
+  ['s','image','n',1.8,{src:'guan.jpg',aspect:.75,w:.95,cy:1.6,title:'Guan Ware Long-Necked Vase 官窑弦纹长颈瓶',artist:'Unknown artist',date:'Southern Song dynasty (1127–1279), 12th century',medium:'Stoneware with Guan glaze, Jiaotanxia kiln, Hangzhou',dims:'H. 23.2 cm, W. 14.1 cm',coll:'',label:'Its bluish-grey glaze and deliberate crackle were valued as signs of mastery, not as flaws.',note:'Collection not given.'}],
+  ['s','image','n',3.9,{src:'ding.jpg',aspect:1.224,w:1.2,cy:1.5,title:'Ding Ware Bowl with Incised Lotus Design 定窑刻莲纹白瓷碗',artist:'Unknown artist',date:'Northern Song dynasty (960–1127)',medium:'Porcelain with transparent ivory-white glaze, Ding kilns, Hebei Province',dims:'H. 6.7 cm, Diam. 23.3 cm',coll:'',label:'Fired upside down, the bowl has an unglazed rim later bound with metal. The incised lotus sits quietly under the glaze.',note:'Collection not given.'}],
+  ['s','text','e',2.6,{title:'',label:'',w:3.2,h:3.6,cy:1.85,bg:'#2a2724',note:'Dark tea alcove behind the Jian bowl.'}],
+  ['s','image','e',2.6,{src:'jian.jpg',aspect:1.669,w:1.4,cy:1.5,title:'Jian Ware Oil-Spot Tea Bowl 建窑油滴茶盏',artist:'Unknown artist',date:'Song dynasty (960–1279), 12th century',medium:'Stoneware with iron-rich black glaze, Jian kilns, Fujian Province',dims:'H. 8.8 cm, Diam. 19.2 cm',coll:'',label:'Silver spots formed in the black glaze during firing. The dark surface set off the white foam of whisked tea.',note:'A diameter of 19.2 cm is unusually large for a Jian bowl (usually 12–13 cm). Please check. Collection not given.'}],
+  ['y','text','w',1.8,{title:'Yuan: Blue and White Begins',label:'Under Mongol rule, cobalt from Persia reached Jingdezhen. Potters painted it under a clear glaze, and dense dragons, phoenixes and flowers replaced Song restraint.',w:1.6,h:1.3,bg:'#1f3f8a'}],
+  ['y','image','e',2.6,{src:'david.jpg',aspect:.757,w:1.4,cy:1.7,title:'The David Vases 大维德瓶',artist:'Unknown artist',date:'Yuan dynasty, dated 1351',medium:'Porcelain painted in underglaze cobalt blue, Jingdezhen',dims:'H. 63.8 cm, Diam. 19.6 cm (each)',coll:'British Museum, London (Sir Percival David Collection)',label:'Made as a pair for a Daoist altar, the vases carry a dated inscription that proves mature blue and white existed by 1351.',note:'Collection added by Claude; the document gives none. Plan places them on a central altar-like platform.'}],
+  ['y','image','e',7.2,{src:'fish.jpg',aspect:1.332,w:1.4,cy:1.6,title:'Plate with Fish 元青花鱼纹大盘',artist:'Unknown artist',date:'Yuan dynasty, mid-14th century',medium:'Porcelain painted in underglaze cobalt blue, Jingdezhen',dims:'Diam. 45.7 cm',coll:'',label:'Dense cobalt pooled into dark “heaped and piled” spots. Large dishes like this suited display and Middle Eastern dining.',note:'Collection not given.'}],
+  ['y','text','s',6,{title:'',label:'',w:4,h:3.2,cy:2,bg:'#1f3f8a',note:'Cobalt-blue backing panel behind the trade map.'}],
+  ['y','image','s',6,{src:'map.jpg',aspect:1.302,w:3.6,cy:2,title:'Trade Routes across the Mongol Empire',artist:'',date:'About 1300',medium:'Map',coll:'',label:'Under Mongol rule, land and sea routes linked China with Persia and the wider world. Cobalt from Persia reached Jingdezhen, and Chinese wares left by sea for Japan, Southeast Asia and the Middle East.',note:'Map supplied by Yutong. Source and date of the map not yet recorded. The map does not mark Jingdezhen or the cobalt route; a version with these marked would make the point clearer.'}],
+  ['y','text','s',2,{title:'',label:'',w:2.6,h:3.2,cy:1.7,bg:'#5a3f2a',note:'Tea-brown panel behind the Chigusa jar.'}],
+  ['y','model',null,null,{fx:2,fy:9,src:'brown-jar.glb',file:'Brown_Glazed_Jar.glb',size:.42,plinth:true,plinthCol:'#6b4f36',spot:true,title:'Tea-leaf storage jar named Chigusa',artist:'Unrecorded potter',date:'Southern Song or Yuan dynasty, 13th–14th century',medium:'Stoneware with iron glaze; Japanese silk mouth cover, net and cords added later',coll:'Freer Gallery of Art, Smithsonian Institution, Washington, DC',label:'Not every Chinese jar of this time was blue and white. This plain storage jar was shipped to Japan, where tea masters admired its brown glaze, named it Chigusa (“a thousand grasses”) and dressed it in silk and cords.',note:'3D model supplied by Yutong (brown-glazed four-loop jar). The model file says the glaze, interior and underside are reconstructed and the scale is approximate. Height set to 0.42 m as a guess; please check the real height. Dating and museum from Claude, please verify.'}],
+  ['m','text','n',14.6,{title:'Ming: Court and Craft',label:'The imperial kilns at Jingdezhen fixed shapes, motifs and reign marks. Later, Kraak porcelain left China by the shipload and changed European taste.',w:1.6,h:1.3,bg:'#141a3a'}],
+  ['m','video','e',8,{src:'ming-excerpt.mp4',aspect:1.778,w:3,cy:2,title:'An Introduction to Ming Blue-and-White Porcelain',artist:'Jessica Harrison-Hall',date:'Curator’s Corner, season 5, episode 6',medium:'Video excerpt, 2:20–4:50 (2 min 30 s), looped',coll:'London: British Museum',label:'A British Museum curator introduces blue-and-white porcelain of the Yongle period (1403–1424). She compares the shape of a Yongle blue-and-white ewer with a gold ewer, which shows how porcelain shapes followed metalwork. Gold ewer image courtesy of Hubei Provincial Museum.',note:'Class use only. The year the video was published still needs checking.'}],
+  ['m','image','n',12,{src:'xuande.jpg',aspect:.75,w:1.1,cy:1.65,title:'Xuande Blue-and-White Dragon Jar 宣德青花龙纹器',artist:'Unknown artist',date:'Ming dynasty, Xuande mark and period (1426–35)',medium:'Porcelain painted in underglaze cobalt blue',dims:'H. 48.3 cm, Diam. 48.3 cm',coll:'',label:'Imported cobalt gave a deep blue with dark iron spots. Dragons, waves and clouds, and the six-character reign mark, tied the jar to the emperor.',note:'The Chinese title needs a specific vessel form. Collection not given.'}],
+  ['m','image','s',11,{src:'cup.jpg',aspect:1.28,w:.9,cy:1.45,title:'Chenghua Chicken Cup 成化斗彩鸡缸杯',artist:'Unknown artist',date:'Ming dynasty, Chenghua mark and period (1465–87)',medium:'Porcelain painted in underglaze cobalt blue and overglaze enamels (doucai)',dims:'H. 4.1 cm, Diam. 8.3 cm',coll:'',label:'The outline was painted in cobalt and fired; enamels were then added and fired a second time. This small cup shows the private, collectable taste of the Chenghua court.',note:'The document lists the technique only as underglaze blue; it should be doucai. Collection not given.'}],
+  ['m','image','n',4,{src:'kraak.jpg',aspect:1.192,w:1.3,cy:1.6,title:'Kraak Ware Dish with Warrior 克拉克瓷武士纹盘',artist:'Unknown artist',date:'Ming dynasty, Chongzhen period (1627–44)',medium:'Porcelain painted in underglaze cobalt blue',dims:'H. 10.2 cm, Diam. 47.3 cm',coll:'',label:'Panels around the rim frame a central scene. The repeatable layout suited whole shiploads bound for Europe, where Delft potters soon copied it.',note:'Collection not given.'}]
+ ]};
+async function loadCeramics(empty){
+  toast(empty?'Setting up the empty ceramics rooms…':'Loading the ceramics exhibition…');
+  const ids={},next={title:CERAMICS.title,intro:CERAMICS.intro,rooms:[],items:[],assetSrc:{}},nu={},srcs=next.assetSrc;
+  CERAMICS.rooms.forEach(r=>{const id=uid();ids[r.k]=id;const {k,...rest}=r;next.rooms.push({id,hgt:4,light:1,...rest})});
+  for(const [rk,type,side,t,o] of (empty?[]:CERAMICS.items)){const {src,...rest}=o;
+    const it={id:uid(),type,room:ids[rk],title:'',artist:'',date:'',medium:'',dims:'',coll:'',label:'',note:'',cy:1.6,...rest};
+    if(type=='model'){it.mount='floor';it.rot=0}else{it.mount='wall';it.side=side;it.t=t}
+    if(src){try{let b;const parts=[].concat(src);if(parts[0].includes('base64')){let t='';for(const pt of parts){const r=await fetch(CERAMICS.base+pt);if(!r.ok)throw 0;t+=(await r.text()).trim()}const bin=atob(t),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);b=new Blob([u],{type:'model/gltf-binary'})}else{const r=await fetch(CERAMICS.base+src);if(!r.ok)throw 0;b=await r.blob()}const aid=uid();nu[aid]=b;it.asset=aid;srcs[aid]=parts.length>1?parts.map(x=>CERAMICS.base+x):CERAMICS.base+parts[0]}catch(e){toast('Could not load '+src+'.')}}
+    next.items.push(it)}
+  DB.clear();URLS={};for(const [aid,b] of Object.entries(nu))putAsset(aid,b);
+  S=next;sel=null;if(empty){S.title='My ceramics exhibition';S.intro='';sel={kind:'room',id:S.rooms[0].id}}save();refresh();
+}
+/* The sample is the file samples/sample.exhibition. To change it, save an exhibition with "Save to file", rename it sample.exhibition and put it in the samples folder. */
+async function loadDefault(empty){
+  setCloud('Loading the sample…');toast('Loading the sample exhibition. This can take a moment…');
+  try{let blob;const m=await fetch('samples/parts.json');if(m.ok){const ps=await m.json(),bl=[];for(let i=0;i<ps.length;i++){setCloud('Loading the sample: part '+(i+1)+' of '+ps.length+'…');const r=await fetch('samples/'+ps[i]);if(!r.ok)throw 0;bl.push(await r.blob())}blob=new Blob(bl)}else{const r=await fetch('samples/sample.exhibition');if(!r.ok)throw 0;blob=await r.blob()}await importFile(blob);
+    if(empty){S.items=[];S.title='My exhibition';S.intro='';sel=S.rooms[0]?{kind:'room',id:S.rooms[0].id}:null;save();DB.put('state',JSON.stringify(S));refresh();toast('The rooms are ready for your own uploads.')}}
+  catch(e){toast('The sample could not be loaded.')}
+  setCloud('Saved in this browser only.')}
+function chooseSample(){if(mode!='design')setMode('design');
+  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">The complete sample exhibition</button><button class="btn" id="smE">The same rooms, empty, ready for my own uploads</button><button class="btn" id="smX">Cancel</button></div>`;
+  $('#smC').onclick=()=>loadDefault();$('#smE').onclick=()=>loadDefault(true);$('#smX').onclick=()=>drawProps();
+}
+$('#bSample').onclick=chooseSample;
+$('#bNew').onclick=()=>confirmBox('Start a new, empty exhibition? Anything you saved under “Current exhibitions” stays there.',()=>{S={title:'Untitled exhibition',intro:'',rooms:[],items:[]};URLS={};DB.clear();sel=null;save();refresh();setTool('room')});
+function confirmBox(msg,fn){ // in-page confirmation
+  const P=$('#props');P.innerHTML=`<h2>Are you sure?</h2><p>${esc(msg)}</p><div class="stackb"><button class="btn primary" id="cy">Yes, continue</button><button class="btn" id="cn">Cancel</button></div>`;
+  $('#cy').onclick=()=>{fn()};$('#cn').onclick=()=>drawProps();if(mode!='design')setMode('design');return false;
+}
+/* ---------- save to file / open file ---------- */
+const MAGIC='EXHB1';
+async function packFile(){
+  const parts=[],meta=[];
+  for(const a of assetIds()){let b=await DB.get('asset:'+a);if(!b&&URLS[a]){try{b=await (await fetch(URLS[a])).blob()}catch(e){}}if(!b)continue;meta.push({id:a,type:b.type||'',size:b.size});parts.push(b)}
+  const st={...S};delete st.assetSrc;
+  const head=new TextEncoder().encode(JSON.stringify({app:'exhibition-builder',version:1,savedAt:new Date().toISOString(),state:st,assets:meta}));
+  const len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,head.length);
+  return new Blob([MAGIC,len,head,...parts],{type:'application/octet-stream'})}
+async function exportFile(){
+  if(!S||!S.rooms.length){toast('There is nothing to save yet.');return}
+  toast('Preparing the file…');
+  const blob=await packFile();
+  const name=(S.title||'').replace(/[^A-Za-z0-9 _-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'exhibition';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.exhibition';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('Saved “'+name+'.exhibition” to your downloads.')}
+async function importFile(f){
+  const buf=await f.arrayBuffer(),u=new Uint8Array(buf);
+  if(buf.byteLength<9||new TextDecoder().decode(u.subarray(0,5))!==MAGIC)throw new Error('not an exhibition file');
+  const n=new DataView(buf,5,4).getUint32(0),h=JSON.parse(new TextDecoder().decode(u.subarray(9,9+n)));
+  let off=9+n;const nu={};for(const m of h.assets||[]){nu[m.id]=new Blob([buf.slice(off,off+m.size)],{type:m.type});off+=m.size}
+  DB.clear();URLS={};for(const k in TEXC)delete TEXC[k];for(const [id,b] of Object.entries(nu))putAsset(id,b);
+  S=h.state||{};S.rooms=S.rooms||[];S.items=S.items||[];sel=null;setTool('select');save();DB.put('state',JSON.stringify(S));refresh();if(mode=='walk')buildWorld();
+  toast('Opened “'+(S.title||f.name||'the exhibition')+'”.')}
+/* named saves kept on this website, in this browser */
+const fmtDate=t=>{try{return new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}};
+async function showMine(msg){if(mode!='design')setMode('design');
+  const list=(await DB.saves()).sort((a,b)=>String(b.savedAt).localeCompare(String(a.savedAt)));
+  const P=$('#props');
+  P.innerHTML=`<h2>Current exhibitions</h2><p class="hint" style="margin:0 0 12px">These are saved on this website, in this browser on this computer. To send an exhibition to someone else, use “Save to file”.</p>
+  <label class="f">Name<input id="svName" value="${esc(S&&S.title||'My exhibition')}"></label>
+  <div class="stackb"><button class="btn primary" id="svGo">Save the current exhibition</button></div><p class="hint" id="svMsg">${esc(msg||'')}</p>
+  <h3>Saved</h3>${list.length?`<ul class="list">${list.map(x=>`<li style="display:block;cursor:default"><b>${esc(x.name)}</b><br><small>${esc(fmtDate(x.savedAt))} · ${Math.max(1,Math.round(x.blob.size/1e6))} MB</small><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-open="${esc(x.name)}">Open</button><button class="btn danger" data-delsave="${esc(x.name)}">Delete</button></div></li>`).join('')}</ul>`:'<p class="hint">Nothing saved yet.</p>'}
+  <div class="stackb" style="margin-top:12px"><button class="btn" id="svBack">Close</button></div>`;
+  $('#svBack').onclick=()=>drawProps();
+  $('#svGo').onclick=async()=>{const name=$('#svName').value.trim();if(!name){$('#svMsg').textContent='Please give it a name.';return}
+    if(!S||!S.rooms.length){$('#svMsg').textContent='There is nothing to save yet.';return}
+    const go=async()=>{$('#svMsg').textContent='Saving…';try{try{await navigator.storage?.persist?.()}catch(e){}
+      await DB.putWait('save:'+name,{name,savedAt:new Date().toISOString(),blob:await packFile()});showMine('Saved “'+name+'”.')}
+      catch(e){showMine('It could not be saved. The browser may be out of space. Try “Save to file” instead.')}};
+    if(list.some(x=>x.name==name))confirmBox('“'+name+'” is already saved. Replace it with the current exhibition?',go);else go()};
+  P.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=list.find(y=>y.name==b.dataset.open);
+    confirmBox('Open “'+x.name+'”? It replaces the exhibition you are working on now. Save that one first if you want to keep it.',async()=>{try{await importFile(x.blob);drawProps()}catch(e){toast('It could not be opened.')}})});
+  P.querySelectorAll('[data-delsave]').forEach(b=>b.onclick=()=>{const n=b.dataset.delsave;confirmBox('Delete “'+n+'” from this browser? This cannot be undone.',()=>{DB.del('save:'+n);setTimeout(()=>showMine('Deleted “'+n+'”.'),200)})});
+}
+$('#bMine').onclick=()=>showMine();
+$('#bExport').onclick=()=>exportFile().catch(()=>toast('The file could not be saved.'));
+$('#bImport').onclick=()=>confirmBox('Opening a file replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.',()=>{drawProps();$('#fOpen').click()});
+$('#fOpen').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Opening '+f.name+'…');try{await importFile(f)}catch(err){toast('This is not an exhibition file from the Exhibition Builder.')}};
+function refresh(){$('#exTitle').value=S.title||'';drawPlan();drawProps();drawList()}
+
+/* ---------- walk-through ---------- */
+let mode='design',W3=null;
+function setMode(m){mode=m;$('#mDesign').setAttribute('aria-pressed',m=='design');$('#mWalk').setAttribute('aria-pressed',m=='walk');
+  $('#design').hidden=m!='design';$('#walk').hidden=m!='walk';
+  if(m=='walk'){if(!window.THREE){toast('The 3D library did not load. Check the connection.');return setMode('design')}if(!S.rooms.length){toast('Draw a room first.');return setMode('design')}buildWorld()}
+  else{(W3?.videos||[]).forEach(v=>{try{v.pause()}catch(e){}});requestAnimationFrame(drawPlan)}}
+$('#mDesign').onclick=()=>setMode('design');$('#mWalk').onclick=()=>setMode('walk');$('#backDesign').onclick=()=>setMode('design');
+function lum(hex){const n=parseInt(String(hex||'#1d1c19').slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255}
+function shapePath(kind,w,h){ // centred 2D outline points / curve for octagon or round
+  const sh=new THREE.Shape();if(kind=='round'){sh.absellipse(0,0,w/2,h/2,0,Math.PI*2,false);return sh}
+  const c=Math.min(w,h)*.29,x=w/2,y=h/2;sh.moveTo(-x+c,-y);sh.lineTo(x-c,-y);sh.lineTo(x,-y+c);sh.lineTo(x,y-c);sh.lineTo(x-c,y);sh.lineTo(-x+c,y);sh.lineTo(-x,y-c);sh.lineTo(-x,-y+c);sh.closePath();return sh}
+function lines(g,txt,maxW){const out=[];let line='';for(const w of String(txt||'').split(/(\s+)/)){const t=line+w;if(g.measureText(t).width>maxW&&line.trim()){out.push(line.trim());line=w.trimStart()}else line=t}if(line.trim())out.push(line.trim());return out}
+function textTex(it){if(it.shape=='octagon'||it.shape=='round')return shapedTex(it);const c=document.createElement('canvas'),Wp=900,Hp=Math.max(60,Math.round(Wp/ (it.w/ (it.h||it.w*.75))));c.width=Wp;c.height=Hp;const g=c.getContext('2d');
+  const bg=it.bg||'#1d1c19',dark=lum(bg)<.55;
+  g.fillStyle=bg;g.fillRect(0,0,Wp,Hp);g.fillStyle=it.ink||(dark?'#f3eee2':'#1d1b17');g.textBaseline='top';const pad=56;
+  let y=pad;g.font=`700 52px ${FONT}`;y=wrap(g,it.title||'',pad,y,Wp-2*pad,64);y+=24;g.font=`400 34px ${FONT}`;g.fillStyle=it.ink2||(dark?'#d9d3c4':'#3a3731');wrap(g,it.label||'',pad,y,Wp-2*pad,50);
+  return c}
+function shapedTex(it){const Wp=1000,Hp=Math.round(Wp*(it.h||it.w)/it.w),c=document.createElement('canvas');c.width=Wp;c.height=Hp;const g=c.getContext('2d');
+  const bg=it.bg||'#1d1c19',dark=lum(bg)<.55;g.beginPath();
+  if(it.shape=='round')g.ellipse(Wp/2,Hp/2,Wp/2,Hp/2,0,0,Math.PI*2);else{const k=Math.min(Wp,Hp)*.29;g.moveTo(k,0);g.lineTo(Wp-k,0);g.lineTo(Wp,k);g.lineTo(Wp,Hp-k);g.lineTo(Wp-k,Hp);g.lineTo(k,Hp);g.lineTo(0,Hp-k);g.lineTo(0,k);g.closePath()}
+  g.fillStyle=bg;g.fill();g.textAlign='center';g.textBaseline='top';
+  const mw=Wp*(it.shape=='round'?.66:.72),T=(g.font=`700 58px ${FONT}`,lines(g,it.title,mw)),Lb=(g.font=`400 36px ${FONT}`,lines(g,it.label,mw));
+  let y=(Hp-(T.length*70+(T.length&&Lb.length?28:0)+Lb.length*52))/2;
+  g.font=`700 58px ${FONT}`;g.fillStyle=it.ink||(dark?'#f3eee2':'#1d1b17');T.forEach(l=>{g.fillText(l,Wp/2,y);y+=70});if(T.length)y+=28;
+  g.font=`400 36px ${FONT}`;g.fillStyle=it.ink2||(dark?'#d9d3c4':'#3a3731');Lb.forEach(l=>{g.fillText(l,Wp/2,y);y+=52});return c}
+function wrap(g,txt,x,y,maxW,lh){const words=txt.split(/(\s+)/);let line='';for(const w of words){const t=line+w;if(g.measureText(t).width>maxW&&line.trim()){g.fillText(line.trim(),x,y);y+=lh;line=w.trimStart()}else line=t}if(line.trim()){g.fillText(line.trim(),x,y);y+=lh}return y}
+const PC={},PSIZE={tatami:1.8,'paper screens':1.8,bamboo:1.5};
+function patCanvas(pat,col){const key=pat+col;if(PC[key])return PC[key];const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,sh=a=>a>0?`rgba(255,255,255,${a})`:`rgba(0,0,0,${-a})`;
+  g.fillStyle=col;g.fillRect(0,0,512,512);
+  if(pat=='plaster'||pat=='concrete'){for(let i=0;i<5000;i++){g.fillStyle=sh((rnd()-.5)*(pat=='concrete'?.16:.1));g.fillRect(rnd()*512,rnd()*512,2+rnd()*7,2+rnd()*7)}}
+  if(pat=='wood'||pat=='wood panels'){const bh=pat=='wood'?64:128;for(let y=0;y<512;y+=bh){g.fillStyle=sh((rnd()-.5)*.16);g.fillRect(0,y,512,bh);for(let i=0;i<14;i++){g.strokeStyle=sh((rnd()-.5)*.14);g.lineWidth=1+rnd();const yy=y+rnd()*bh;g.beginPath();g.moveTo(0,yy);g.bezierCurveTo(170,yy+rnd()*8-4,340,yy+rnd()*8-4,512,yy);g.stroke()}
+    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,y,512,2);if(pat=='wood')g.fillRect(Math.floor(rnd()*500),y,2,bh)}
+    if(pat=='wood panels'){g.save();g.translate(256,0);g.rotate(0);g.restore()}}
+  if(pat=='tatami'){for(let i=0;i<6000;i++){g.fillStyle=sh((rnd()-.5)*.14);g.fillRect(rnd()*512,rnd()*512,1.5,5+rnd()*5)}
+    g.fillStyle='#262318';[0,244,256,500].forEach(x=>g.fillRect(x,0,12,512));g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,512,2)}
+  if(pat=='paper screens'){for(let i=0;i<2500;i++){g.fillStyle=sh((rnd()-.5)*.05);g.fillRect(rnd()*512,rnd()*512,3,3)}
+    g.fillStyle='#5a4128';for(let x=0;x<=512;x+=64)g.fillRect(x-3,0,6,512);for(let y=0;y<=512;y+=85)g.fillRect(0,y-3,512,6);g.fillRect(0,0,512,14);g.fillRect(0,498,512,14);g.fillRect(0,0,14,512)}
+  if(pat=='bamboo'){for(let x=0;x<512;x+=34){const w=30;const gr=g.createLinearGradient(x,0,x+w,0);gr.addColorStop(0,sh(-.25));gr.addColorStop(.4,sh(.15));gr.addColorStop(1,sh(-.3));g.fillStyle=gr;g.fillRect(x,0,w,512);
+    const off=rnd()*120;for(let y=off;y<512;y+=130){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y,w,4);g.fillStyle=sh(.2);g.fillRect(x,y+4,w,2)}}}
+  if(pat=='stone'){let y=0;while(y<512){const h=90+rnd()*50;let x=-rnd()*80;while(x<512){const w=110+rnd()*120;g.fillStyle=sh((rnd()-.5)*.22);g.fillRect(x,y,w,h);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=4;g.strokeRect(x,y,w,h);x+=w}y+=h}}
+  if(pat=='gravel'){for(let i=0;i<9000;i++){g.fillStyle=sh((rnd()-.5)*.35);g.beginPath();g.arc(rnd()*512,rnd()*512,1.5+rnd()*3,0,7);g.fill()}}
+  return PC[key]=c}
+const TEXC={};function imgTex(aid){return TEXC[aid]||(TEXC[aid]=new Promise(res=>new THREE.TextureLoader().load(URLS[aid],res,undefined,()=>res(null))))}
+function surfMat(rm,which,w,h){let col=which=='wall'?rm.wall:which=='floor'?rm.floor:(rm.ceil||'#2a2926');
+  const grad=which=='wall'&&rm.gradFrom&&!(rm.wallImg&&URLS[rm.wallImg]);if(grad)col='#ffffff';
+  const dim=rm.spots?.24:1,m=rm.spots?new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),vertexColors:grad,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:new THREE.Color(col).convertSRGBToLinear(),vertexColors:grad});
+  const setMap=(tex,size)=>{if(!tex)return;const t=tex.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/size,h/size);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;m.map=t;m.color.setScalar(dim);m.needsUpdate=true};
+  const img=rm[which+'Img'];
+  if(img&&URLS[img])imgTex(img).then(t=>setMap(t,rm.tile||2));
+  else{const pat=which=='wall'?rm.wallPat:which=='floor'?rm.floorPat:null;if(pat&&pat!='plain')setMap(new THREE.CanvasTexture(patCanvas(pat,col)),PSIZE[pat]||2)}
+  return m}
+function sideMat(rm,side,w,h){const c=rm.sideCol&&rm.sideCol[side];if(!c)return surfMat(rm,'wall',w,h);const col=new THREE.Color(c).convertSRGBToLinear().multiplyScalar(rm.spots?.24:1);return rm.spots?new THREE.MeshPhongMaterial({color:col,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:col})}
+function applyGrad(mesh,rm){if(!(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).vertexColors)return;mesh.updateMatrixWorld(true);
+  const pos=mesh.geometry.attributes.position,cols=new Float32Array(pos.count*3),v=new THREE.Vector3(),c1=new THREE.Color(rm.wall).convertSRGBToLinear(),c2=new THREE.Color(rm.wall2||rm.wall).convertSRGBToLinear(),c=new THREE.Color();
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);const g=rm.gradFrom;
+    let t=g=='w'?(v.x-rm.x)/rm.w:g=='e'?(rm.x+rm.w-v.x)/rm.w:g=='n'?(v.z-rm.y)/rm.h:(rm.y+rm.h-v.z)/rm.h;t=Math.max(0,Math.min(1,t));
+    c.copy(c1).lerp(c2,t);cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b}
+  mesh.geometry.setAttribute('color',new THREE.BufferAttribute(cols,3))}
+function buildWorld(){
+  if(!W3){const r=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
+    W3={r,cam:new THREE.PerspectiveCamera(66,1,.05,200),yaw:0,pitch:0,keys:{},picks:[],segs:[]};
+    new ResizeObserver(()=>{const c=$('#cv');if(!c.clientWidth)return;r.setSize(c.clientWidth,c.clientHeight,false);W3.cam.aspect=c.clientWidth/c.clientHeight;W3.cam.updateProjectionMatrix()}).observe($('#walk'));
+    bindWalk();requestAnimationFrame(loop)}
+  (W3.videos||[]).forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});W3.videos=[];
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0d0c);sc.fog=new THREE.Fog(0x0d0d0c,18,60);W3.sc=sc;W3.picks=[];W3.segs=[];
+  sc.add(new THREE.HemisphereLight(0xfff6e8,0x3a3226,1.05));const sun=new THREE.DirectionalLight(0xffffff,.35);sun.position.set(10,20,8);sc.add(sun);
+  const lam=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
+  const TL=new THREE.TextureLoader();
+  S.rooms.forEach(rm=>{const H=rm.hgt||4,cx=rm.x+rm.w/2,cz=rm.y+rm.h/2;
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'floor',rm.w,rm.h));f.rotation.x=-Math.PI/2;f.position.set(cx,0,cz);sc.add(f);
+    const ce=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'ceil',rm.w,rm.h));ce.rotation.x=Math.PI/2;ce.position.set(cx,H,cz);sc.add(ce);
+    const L=new THREE.PointLight(0xfff0d8,1.2*(rm.light||1)*(rm.spots?.25:1),Math.max(rm.w,rm.h)*1.5,1);L.position.set(cx,H-.5,cz);sc.add(L);
+    ['n','s','w','e'].forEach(side=>{
+      solids(rm,side).forEach(([a,b])=>{const p=at(rm,side,a),q=at(rm,side,b),len=b-a;
+        const m=new THREE.Mesh(new THREE.BoxGeometry(len+.12,H,.12),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*.06,H/2,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+        W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12])});
+      openings(rm,side).forEach(([a,b,oid])=>{const p=at(rm,side,a),q=at(rm,side,b),op=oid&&doorShape(rm.id,oid)=='open',dh=op?Math.min(H,R(oid)?.hgt||4):Math.min(2.8,H-.2);if(op&&H-dh<.01)return;
+        if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Rr=Math.min(1.4,L/2-.04,(H-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
+          const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(cx-hc,0);sh.absarc(cx,cy,Rr,a1,a2,true);sh.lineTo(L,0);sh.lineTo(L,H);sh.lineTo(0,H);sh.closePath();
+          const ge=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:64});ge.translate(-L/2,0,-.06);
+          const wm=sideMat(rm,side,1,1),rev=new THREE.MeshLambertMaterial({color:new THREE.Color('#6f6b64').convertSRGBToLinear().multiplyScalar(rm.spots?.5:1)});
+          const m=new THREE.Mesh(ge,[wm,rev]);m.position.set((p.x+q.x)/2+p.nx*.06,0,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+          return}
+        const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,H-dh,.12),sideMat(rm,side,b-a,H-dh));m.position.set((p.x+q.x)/2+p.nx*.06,dh+(H-dh)/2,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)});
+    });
+    if(rm.entry){const c=sideLen(rm,rm.entry)/2,p=at(rm,rm.entry,c);const pv=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry=='n'||rm.entry=='s'?6:8,rm.entry=='n'||rm.entry=='s'?8:6),lam('#8c8679'));pv.rotation.x=-Math.PI/2;pv.position.set(p.x-p.nx*4,0,p.y-p.ny*4);sc.add(pv)}
+  });
+  const frameM=lam('#141412');
+  const spotAt=(x,y,z,tx,ty,tz,r)=>{const d=Math.hypot(x-tx,y-ty,z-tz),L=new THREE.SpotLight(0xfff1dc,3.2,d+4,Math.min(1,Math.atan(r/d)*1.25),.55,1.2);L.position.set(x,y,z);L.target.position.set(tx,ty,tz);sc.add(L);sc.add(L.target)};
+  const glassM=()=>new THREE.MeshPhongMaterial({color:0xe8f2f4,transparent:true,opacity:.1,shininess:120,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide});
+  const buildCase=(c,p)=>{const r=R(c.room),W=c.w,D=c.depth||.6,Sh=c.shelf||.9,CH=Math.max(Sh+.4,c.ch||2.4),n=c.n||3,dim=r&&r.spots?.45:.6;
+    const g=new THREE.Group();g.position.set(p.x+p.nx*.12,0,p.y+p.ny*.12);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
+    const ph=col=>new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),shininess:4,specular:0x080808});
+    const add=(w,h,d,x,y,z,m,pick)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);if(pick){o.userData.item=c;W3.picks.push(o)}return o};
+    const dark=ph('#26211d'),inner=ph(c.bg||'#ece7dc');
+    add(W+.04,Sh,D,0,Sh/2,D/2,dark,1);add(W+.04,.3,D+.02,0,CH+.15,D/2+.01,dark,1);
+    add(W,CH-Sh,.03,0,Sh+(CH-Sh)/2,.015,inner);add(.03,CH-Sh,D,-W/2,Sh+(CH-Sh)/2,D/2,inner);add(.03,CH-Sh,D,W/2,Sh+(CH-Sh)/2,D/2,inner);
+    add(W,.03,D,0,Sh+.015,D/2,inner);add(W,.012,D,0,CH-.006,D/2,inner);
+    const gl=add(W,CH-Sh,.012,0,Sh+(CH-Sh)/2,D,glassM());gl.renderOrder=2;
+    for(let k=0;k<n;k++){const q=slotPos(c,k);if(!q)continue;const L=new THREE.SpotLight(0xfff3e0,1.8,3.2,Math.min(.9,Math.atan((W/n*.5)/(CH-Sh))*1.1),.5,1.2);L.position.set(q.x+q.nx*.1,CH-.05,q.y+q.ny*.1);L.target.position.set(q.x,Sh,q.y);sc.add(L);sc.add(L.target)}
+    const a=at(r,c.side,c.t-W/2),b=at(r,c.side,c.t+W/2),o=.12+D+.15;W3.segs.push([a.x+a.nx*o,a.y+a.ny*o,b.x+b.nx*o,b.y+b.ny*o])};
+  S.items.forEach(it=>{const p=itemPos(it);if(!p)return;
+    if(it.type=='case'){buildCase(it,p);return}
+    if(it.mount=='wall'){
+      let mat,hgt;
+      const panel=it.type=='text'&&!it.title&&!it.label&&!(it.shape=='octagon'||it.shape=='round'),shaped=it.type=='text'&&(it.shape=='octagon'||it.shape=='round')?it.shape:null;
+      if(it.type=='text'){it.h=it.h||it.w*.75;hgt=it.h;if(panel)mat=new THREE.MeshLambertMaterial({color:new THREE.Color(it.bg||'#1d1c19').convertSRGBToLinear().multiplyScalar(R(it.room)?.spots?.4:1)});else{const t=new THREE.CanvasTexture(textTex(it));t.encoding=THREE.sRGBEncoding;mat=new THREE.MeshBasicMaterial({map:t,transparent:!!shaped,alphaTest:shaped?.5:0})}}
+      else if(it.type=='video'){hgt=it.w/(it.aspect||16/9);mat=new THREE.MeshBasicMaterial({color:0x111111});
+        if(URLS[it.asset]){const v=document.createElement('video');v.src=URLS[it.asset];v.loop=true;v.muted=true;v.playsInline=true;v.preload='auto';const t=new THREE.VideoTexture(v);t.encoding=THREE.sRGBEncoding;mat.map=t;mat.color.set(0xffffff);mat.needsUpdate=true;v._pos=new THREE.Vector3(p.x,it.cy||1.9,p.y);W3.videos.push(v);it._v=v}}
+      else{hgt=it.w/(it.aspect||1.33);mat=new THREE.MeshBasicMaterial(it.back?{color:0x888888,transparent:true,alphaTest:.08,opacity:0}:{color:0x888888});if(URLS[it.asset])TL.load(URLS[it.asset],t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;mat.map=t;mat.color.set(0xffffff);mat.opacity=1;mat.needsUpdate=true})}
+      const g=new THREE.Group(),pl=new THREE.Mesh(new THREE.PlaneGeometry(it.w,hgt),mat);pl.position.z=panel?0:.03;g.add(pl);
+      if(it.type!='text'&&!it.back){const fr=new THREE.Mesh(new THREE.BoxGeometry(it.w+.06,hgt+.06,.04),frameM);g.add(fr)}
+      if(shaped){const rim=it.rimW??.12,o=shapePath(shaped,it.w+2*rim,hgt+2*rim);o.holes.push(shapePath(shaped,it.w-.01,hgt-.01));
+        const rg=new THREE.ExtrudeGeometry(o,{depth:.09,bevelEnabled:false,curveSegments:48});rg.translate(0,0,-.03);
+        const rm2=new THREE.MeshLambertMaterial({color:new THREE.Color(it.rim||'#55524d').convertSRGBToLinear().multiplyScalar(R(it.room)?.spots?.5:1)});g.add(new THREE.Mesh(rg,rm2))}
+      const off=panel?.14:it.back?.145:.17;g.position.set(p.x+p.nx*off,it.cy||1.6,p.y+p.ny*off);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
+      if(!panel){pl.userData.item=it;W3.picks.push(pl)}
+      const rr=R(it.room);if(rr&&rr.spots&&!panel&&!it.back){const H=rr.hgt||4,dd=Math.min(2.2,(it.side=='n'||it.side=='s'?rr.h:rr.w)*.4),cy=it.cy||1.6;spotAt(p.x+p.nx*dd,H-.15,p.y+p.ny*dd,p.x+p.nx*.17,cy,p.y+p.ny*.17,Math.max(it.w,hgt)/2+.3)}
+    }else{
+      const inC=caseOf(it),g=new THREE.Group();g.position.set(p.x,0,p.y);g.rotation.y=(inC?Math.atan2(p.nx,p.ny):0)-(it.rot||0)*Math.PI/180;sc.add(g);
+      if(inC)it={...it,plinth:false,vitrine:false,spot:false,_real:it};
+      const base=inC?(inC.shelf||.9)+.03:it.plinth?.9:0,sz=it.size||1,pw=Math.max(.5,sz*(it.vitrine?1.12:.9));
+      const rr=R(it.room);if(rr&&rr.spots&&!inC){const H=rr.hgt||4;spotAt(p.x+.9,H-.15,p.y+.9,p.x,base+sz*.4,p.y,pw*.75+.1)}
+      if(it.spot){const sl=new THREE.PointLight(0xffc68a,1.6,4.5,1.5);sl.position.set(0,base+sz+1.3,.4);g.add(sl)}
+      if(it.plinth){const pb=new THREE.Mesh(new THREE.BoxGeometry(pw,base,pw),lam(it.plinthCol||'#f1ede4'));if(R(it.room)?.spots)pb.material.color.multiplyScalar(.45);pb.position.y=base/2;g.add(pb);pb.userData.item=it;W3.picks.push(pb);
+        const hs=pw/2+.2;W3.segs.push([p.x-hs,p.y-hs,p.x+hs,p.y-hs],[p.x+hs,p.y-hs,p.x+hs,p.y+hs],[p.x+hs,p.y+hs,p.x-hs,p.y+hs],[p.x-hs,p.y+hs,p.x-hs,p.y-hs])}
+      const vit=h=>{if(!it.vitrine)return;const gh=h+.18,gm=new THREE.MeshPhongMaterial({color:0xe8f2f4,transparent:true,opacity:.13,shininess:120,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide}),bx=new THREE.BoxGeometry(pw,gh,pw),gl=new THREE.Mesh(bx,gm);gl.position.y=base+gh/2;gl.renderOrder=2;g.add(gl);
+        const ed=new THREE.LineSegments(new THREE.EdgesGeometry(bx),new THREE.LineBasicMaterial({color:0xb9c2c4,transparent:true,opacity:.7}));ed.position.copy(gl.position);g.add(ed);
+        if(!it.plinth){const hs=pw/2+.2;W3.segs.push([p.x-hs,p.y-hs,p.x+hs,p.y-hs],[p.x+hs,p.y-hs,p.x+hs,p.y+hs],[p.x+hs,p.y+hs,p.x-hs,p.y+hs],[p.x-hs,p.y+hs,p.x-hs,p.y-hs])}};
+      const stand=()=>{vit(sz*.5);const b=new THREE.Mesh(new THREE.BoxGeometry(sz*.7,sz*.5,sz*.5),lam('#9a958a'));b.position.y=base+sz*.25;g.add(b);b.userData.item=it;W3.picks.push(b)};
+      if(it.asset&&URLS[it.asset]&&THREE.GLTFLoader){new THREE.GLTFLoader().load(URLS[it.asset],gl=>{const o=gl.scene;const bb=new THREE.Box3().setFromObject(o),s=new THREE.Vector3();bb.getSize(s);const k=sz/Math.max(s.x,s.y,s.z,1e-6);o.scale.setScalar(k);
+        const bb2=new THREE.Box3().setFromObject(o),c=new THREE.Vector3();bb2.getCenter(c);o.position.set(-c.x,base-bb2.min.y,-c.z);g.add(o);vit(bb2.max.y-bb2.min.y);o.traverse(n=>{if(n.isMesh){n.userData.item=it;W3.picks.push(n)}})},undefined,()=>{stand();toast('Could not read the model “'+(it.file||'')+'”.')})}
+      else stand();
+    }
+  });
+  const sel2=$('#goRoom');sel2.innerHTML='<option value="">Go to room…</option>'+S.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  $('#introTitle').textContent=S.title||'Exhibition';$('#intro').hidden=false;$('#card').hidden=true;
+  const r0=S.rooms.find(r=>r.entry)||S.rooms[0];goTo(r0,true);
+}
+function goTo(r,outside){const c=W3.cam;c.fov=66;c.updateProjectionMatrix();{const z=$('#zoomNote');if(z)z.hidden=true}let x=r.x+r.w/2,z=r.y+r.h/2,yaw=0;
+  const cnt={};S.items.forEach(i=>{if(i.room==r.id&&i.mount=='wall')cnt[i.side]=(cnt[i.side]||0)+1});const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(best){const p=at(r,best,0),d=(best=='n'||best=='s'?r.h:r.w)*.22;yaw=Math.atan2(p.nx,p.ny);x+=p.nx*d;z+=p.ny*d}
+  if(outside&&r.entry){const p=at(r,r.entry,sideLen(r,r.entry)/2);x=p.x+p.nx*1.5;z=p.y+p.ny*1.5;yaw=Math.atan2(p.nx,p.ny)+Math.PI}
+  W3.yaw=yaw;W3.pitch=0;c.position.set(x,1.6,z)}
+function bindWalk(){
+  const cv=$('#cv');let down=null;
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,moved:0,tilt:e.button==2};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.moved+=Math.abs(dx)+Math.abs(dy);if(!down.tilt)W3.yaw-=dx*.005*W3.cam.fov/66;W3.pitch=Math.max(-1.1,Math.min(1.1,W3.pitch-dy*.004*W3.cam.fov/66));down.x=e.clientX;down.y=e.clientY});
+  cv.addEventListener('pointerup',e=>{if(down&&down.moved<6&&!down.tilt)pick(e);down=null});
+  const zoom=(f,nx,ny)=>{const c=W3.cam,old=c.fov,nf=Math.max(10,Math.min(66,old*f));if(nf==old)return;const k=1-nf/old,vh=old*Math.PI/180;
+    W3.yaw-=nx*Math.atan(Math.tan(vh/2)*c.aspect)*k;W3.pitch=Math.max(-1.1,Math.min(1.1,W3.pitch+ny*vh/2*k));c.fov=nf;c.updateProjectionMatrix();
+    const z=$('#zoomNote');if(z){z.hidden=nf>65.5;z.textContent=`Zoom ${(66/nf).toFixed(1)}×. Scroll back to zoom out.`}};
+  cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();zoom(Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)),(e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1)},{passive:false});
+  addEventListener('keydown',e=>{if(mode!='walk'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.code=='KeyQ'||e.code=='PageUp'){W3.pitch=Math.min(1.1,W3.pitch+.08);e.preventDefault()}else if(e.code=='KeyE'||e.code=='PageDown'){W3.pitch=Math.max(-1.1,W3.pitch-.08);e.preventDefault()}else if(e.key=='+'||e.key=='=')zoom(.85,0,0);else if(e.key=='-'||e.key=='_')zoom(1/.85,0,0)});
+  const km={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+  addEventListener('keydown',e=>{if(mode!='walk'||!km[e.code])return;W3.keys[km[e.code]]=1;e.preventDefault()});
+  addEventListener('keyup',e=>{if(km[e.code])W3.keys[km[e.code]]=0});
+  document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{W3.keys[k]=1;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>W3.keys[k]=0))});
+  $('#goRoom').onchange=e=>{const r=R(e.target.value);if(r)goTo(r);e.target.value=''};
+  $('#enter').onclick=()=>{$('#intro').hidden=true;(W3.videos||[]).forEach(v=>v.play().catch(()=>{}));cv.focus?.()};
+}
+function pick(e){const cv=$('#cv'),b=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);
+  const rc=new THREE.Raycaster();rc.setFromCamera(v,W3.cam);const hit=rc.intersectObjects(W3.picks,false)[0];
+  if(!hit||hit.distance>12){$('#card').hidden=true;return}const it=hit.object.userData.item,card=$('#card');
+  let extra='';if(it.type=='video'&&it._v){const v=it._v;v.play().catch(()=>{});v.muted=!v.muted;extra=`<p style="color:#555;font-size:14px">${v.muted?'Sound off. Click the screen again to turn it on.':'Sound on. Click the screen again to turn it off.'}</p>`}
+  card.innerHTML=`<button class="x" aria-label="Close">×</button>${it.type=='text'||it.type=='case'?`<p><b>${esc(it.title)}</b></p>`:`<p>${caption(it)||'<i>Untitled</i>'}</p>`}${it.label?`<p>${esc(it.label)}</p>`:''}${extra}`;
+  card.hidden=false;card.querySelector('.x').onclick=()=>card.hidden=true}
+function collide(x,z){for(let i=0;i<3;i++)for(const [ax,az,bx,bz] of W3.segs){const dx=bx-ax,dz=bz-az,L=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/L;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,pz=az+t*dz,d=Math.hypot(x-px,z-pz),r=.3;if(d<r&&d>1e-6){x=px+(x-px)/d*r;z=pz+(z-pz)/d*r}}return[x,z]}
+let last=performance.now(),lastRoom='';
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(mode!='walk'||!W3||!W3.sc)return;
+  const k=W3.keys,c=W3.cam;W3.yaw+=((k.l?1:0)-(k.r?1:0))*1.8*dt;const mv=((k.f?1:0)-(k.b?1:0))*3*dt;
+  if(mv){let x=c.position.x-Math.sin(W3.yaw)*mv,z=c.position.z-Math.cos(W3.yaw)*mv;[x,z]=collide(x,z);c.position.x=x;c.position.z=z}
+  c.rotation.set(W3.pitch,W3.yaw,0,'YXZ');
+  const rm=roomAt(c.position.x,c.position.z),nm=rm?rm.name:'Outside';if(nm!=lastRoom){lastRoom=nm;$('#roomName').textContent=rm&&rm.theme?nm+'. '+rm.theme:nm}
+  (W3.videos||[]).forEach(v=>{if(!v.muted&&v._pos){const d=c.position.distanceTo(v._pos);v.volume=Math.max(0,Math.min(1,1-(d-2.5)/9))}});
+  W3.r.render(W3.sc,c)}
+
+/* ---------- start ---------- */
+(async()=>{await DB.open();const raw=await DB.get('state');
+  if(raw){try{S=JSON.parse(raw)}catch(e){S=null}}
+  if(S){const ids=[...S.items.map(i=>i.asset),...S.rooms.flatMap(r=>[r.wallImg,r.floorImg,r.ceilImg])].filter(Boolean);for(const a of ids){const b=await DB.get('asset:'+a);if(b)URLS[a]=URL.createObjectURL(b)}refresh()}
+  else{S={title:'',intro:'',rooms:[],items:[]};refresh();await loadDefault()}
+  new ResizeObserver(()=>{if(mode=='design'&&!drag)drawPlan()}).observe(svg);
+  try{SAMPLE_FN=await window.claude?.use?.('sample')}catch(e){SAMPLE_FN=null}
+  if(SAMPLE_FN&&sel&&sel.kind=='room')drawProps();
+  cloudStart();
+})();
+}
+</script>
+
+</body></html>
