@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exhibition Builder</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Exhibition Builder</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){var h=location.hash;if(h.indexOf('access_token=')<0)return;var q=new URLSearchParams(h.slice(1)),t=q.get('access_token'),e=+q.get('expires_in')||2592000;window.__skfbcb=1;try{localStorage.setItem('skfb_token',JSON.stringify({t:t,exp:Date.now()+e*1000-60000}))}catch(x){}try{if(window.opener&&window.opener!==window){window.opener.postMessage({skfbToken:t,exp:e},location.origin);window.close();return}}catch(x){}location.replace(location.pathname)})()</script></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -110,6 +110,7 @@ input[type=color]{height:38px;padding:2px!important}
       <div class="stackb">
         <button class="btn" id="aImg">Upload image</button>
         <button class="btn" id="aGlb">Upload 3D model (.glb)</button>
+        <button class="btn" id="aSkfb">Find a model on Sketchfab</button>
         <button class="btn" id="aVid">Upload video (.mp4)</button>
         <button class="btn" id="aTxt">Add wall text or colour panel</button>
         <button class="btn" id="aCase">Add wall case for 3D models</button>
@@ -143,7 +144,9 @@ input[type=color]{height:38px;padding:2px!important}
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
+<script src="lib/fflate.min.js"></script>
 <script>
+if(window.__skfbcb)throw new Error("Sketchfab sign-in window");
 {
 const $=s=>document.querySelector(s);
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -275,6 +278,7 @@ function caption(it){
   const md=[it.medium,it.dims].filter(Boolean).map(esc).join(', ');
   if(md)parts.push(md+'.');
   if(it.coll)parts.push(esc(it.coll)+'.');
+  if(it.credit)parts.push('<small>'+esc(it.credit)+'</small>');
   return parts.join(' ').replace(/\.\./g,'.');
 }
 
@@ -395,7 +399,7 @@ function drawProps(){
     else if(it.type=='text'){h+=fld('title','Heading',it.title)+area('label','Text',it.label)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="0.4" step="0.1"')}${fld('h','Height (m)',it.h||+(it.w*.75).toFixed(2),'number','min="0.3" step="0.1"')}</div><div class="row2">${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}${fld('bg','Background colour',it.bg||'#1d1c19','color')}</div><div class="row2">${fld('ink','Heading colour',it.ink||(lum(it.bg||'#1d1c19')<.55?'#f3eee2':'#1d1b17'),'color')}${fld('ink2','Text colour',it.ink2||(lum(it.bg||'#1d1c19')<.55?'#d9d3c4':'#3a3731'),'color')}</div><div class="row2"><label class="f">Frame shape<select data-k="shape">${[['','Rectangle'],['octagon','Octagonal garden window'],['round','Round window']].map(([v,l])=>`<option value="${v}" ${(it.shape||'')==v?'selected':''}>${l}</option>`).join('')}</select></label>${fld('rim','Window frame colour',it.rim||'#55524d','color')}</div><p class="hint" style="margin:-4px 0 10px">Leave the heading and text empty to make a plain colour panel.</p>`}
     else{
       h+=`<p class="hint" style="margin:0 0 6px">Visitor label preview</p><div class="cap" id="capPrev">${caption(it)||'<i>Fill in the fields below.</i>'}</div>`;
-      h+=fld('artist','Artist',it.artist)+fld('title','Title (shown in italics)',it.title)+fld('date','Date and period',it.date)+fld('medium','Medium and format',it.medium)+fld('dims','Dimensions',it.dims,'text','placeholder="24.2 × 60.1 cm"')+fld('coll','Collection',it.coll)+area('label','Label text for visitors',it.label);
+      h+=fld('artist','Artist',it.artist)+fld('title','Title (shown in italics)',it.title)+fld('date','Date and period',it.date)+fld('medium','Medium and format',it.medium)+fld('dims','Dimensions',it.dims,'text','placeholder="24.2 × 60.1 cm"')+fld('coll','Collection',it.coll)+area('label','Label text for visitors',it.label)+fld('credit','Credit for the image or model file',it.credit||'','text','placeholder="3D model by … on Sketchfab, CC BY 4.0"');
       if(it.type=='image'||it.type=='video')h+=`<div class="row2">${fld('w','Width on wall (m)',it.w,'number','min="0.2" step="0.1"')}${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}</div>${it.type=='image'?`<label class="chk"><input type="checkbox" data-k="back" ${it.back?'checked':''}> Use as a wall backdrop (no frame, other works hang in front)</label>`:''}`;
       else{const cases=S.items.filter(c=>c.type=='case');if(cases.length)h+=`<label class="f">Place in a wall case<select id="caseSel"><option value="">No, stand on the floor</option>${cases.map(c=>Array.from({length:c.n||3},(_,k)=>`<option value="${c.id}:${k}" ${it.incase==c.id&&(it.slot||0)==k?'selected':''}>${esc(c.title||'Wall case')}, spot ${k+1}${S.items.some(m=>m!==it&&m.incase==c.id&&(m.slot||0)==k)?' (taken)':''}</option>`).join('')).join('')}</select></label>`;
       h+=`<div class="row2">${fld('size','Size (m, longest side)',it.size,'number','min="0.05" step="0.05"')}${fld('rot','Turn (degrees)',it.rot,'number','step="15"')}</div><label class="chk"><input type="checkbox" data-k="plinth" ${it.plinth?'checked':''}> Show on a plinth</label><label class="chk"><input type="checkbox" data-k="spot" ${it.spot?'checked':''}> Warm spotlight</label><label class="chk"><input type="checkbox" data-k="vitrine" ${it.vitrine?'checked':''}> Glass vitrine</label>${it.plinth?fld('plinthCol','Plinth colour',it.plinthCol||'#f1ede4','color'):''}`;}
@@ -493,11 +497,14 @@ $('#fGlb').onchange=e=>{
   if(f.size>60e6)toast('This model is large and may load slowly.');
   const aid=uid();putAsset(aid,f);
   if(replaceTarget){replaceTarget.asset=aid;replaceTarget.file=f.name;save();drawProps();replaceTarget=null;return}
-  const r=targetRoom();if(!r)return;
-  const sc0=sel&&sel.kind=='item'?S.items.find(i=>i.id==sel.id):null,cs0=sc0&&sc0.type=='case'?sc0:sc0&&caseOf(sc0);
-  if(cs0){let k=0;while(k<(cs0.n||3)&&S.items.some(m=>m.incase==cs0.id&&(m.slot||0)==k))k++;if(k<(cs0.n||3)){addItem({type:'model',mount:'floor',room:cs0.room,fx:1,fy:1,incase:cs0.id,slot:k,asset:aid,file:f.name,size:.3,rot:0,plinth:false,title:f.name.replace(/\.glb$/i,'')});toast('Placed in spot '+(k+1)+' of the case.');return}toast('The case is full, so the model stands on the floor.')}
-  addItem({type:'model',mount:'floor',room:r.id,fx:r.w/2,fy:r.h/2,asset:aid,file:f.name,size:1,rot:0,plinth:true,title:f.name.replace(/\.glb$/i,'')});
+  placeModel(aid,f.name,{title:f.name.replace(/\.glb$/i,'')});
 };
+function placeModel(aid,fname,extra){
+  const r=targetRoom();if(!r)return null;
+  const sc0=sel&&sel.kind=='item'?S.items.find(i=>i.id==sel.id):null,cs0=sc0&&sc0.type=='case'?sc0:sc0&&caseOf(sc0);
+  if(cs0){let k=0;while(k<(cs0.n||3)&&S.items.some(m=>m.incase==cs0.id&&(m.slot||0)==k))k++;if(k<(cs0.n||3)){const it=addItem({type:'model',mount:'floor',room:cs0.room,fx:1,fy:1,incase:cs0.id,slot:k,asset:aid,file:fname,size:.3,rot:0,plinth:false,...extra});toast('Placed in spot '+(k+1)+' of the case.');return it}toast('The case is full, so the model stands on the floor.')}
+  return addItem({type:'model',mount:'floor',room:r.id,fx:r.w/2,fy:r.h/2,asset:aid,file:fname,size:1,rot:0,plinth:true,...extra});
+}
 function setTool(t){tool=t;$('#tSelect').setAttribute('aria-pressed',t=='select');$('#tRoom').setAttribute('aria-pressed',t=='room');drawPlan()}
 $('#tSelect').onclick=()=>setTool('select');$('#tRoom').onclick=()=>setTool('room');
 $('#exTitle').oninput=e=>{S.title=e.target.value;save()};
@@ -676,6 +683,101 @@ async function showMine(msg){if(mode!='design')setMode('design');
     confirmBox('Open “'+x.name+'”? It replaces the exhibition you are working on now. Save that one first if you want to keep it.',async()=>{try{await importFile(x.blob);drawProps()}catch(e){toast('It could not be opened.')}})});
   P.querySelectorAll('[data-delsave]').forEach(b=>b.onclick=()=>{const n=b.dataset.delsave;confirmBox('Delete “'+n+'” from this browser? This cannot be undone.',()=>{DB.del('save:'+n);setTimeout(()=>showMine('Deleted “'+n+'”.'),200)})});
 }
+/* ---------- Sketchfab: search, sign in, import ---------- */
+const SKFB_CLIENT_ID='';  // filled in once Sketchfab approves the app
+const SKFB_API='https://api.sketchfab.com/v3';
+const skfb={q:'',results:[],next:null,busy:false,msg:''};
+function skfbToken(){try{const o=JSON.parse(localStorage.getItem('skfb_token')||'null');if(o&&o.t&&o.exp>Date.now())return o.t}catch(e){}return null}
+function skfbForget(){try{localStorage.removeItem('skfb_token')}catch(e){}}
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.skfbToken)return;
+  try{localStorage.setItem('skfb_token',JSON.stringify({t:e.data.skfbToken,exp:Date.now()+(e.data.exp||2592000)*1000-60000}))}catch(x){}
+  skfb.msg='You are signed in to Sketchfab.';if($('#skPanel'))showSkfb()});
+function skfbLogin(){if(!SKFB_CLIENT_ID){skfb.msg='Sign-in is not ready yet. For now, click “Open on Sketchfab”, download the model as GLB, and use “Upload 3D model (.glb)”.';showSkfb();return}
+  const u='https://sketchfab.com/oauth2/authorize/?response_type=token&client_id='+encodeURIComponent(SKFB_CLIENT_ID)+'&state='+uid();
+  const w=window.open(u,'skfb','width=520,height=720');if(!w){skfb.msg='The browser blocked the sign-in window. Allow pop-ups for this site and try again.';showSkfb()}}
+function skThumb(r){const im=(r.thumbnails&&r.thumbnails.images||[]).slice().sort((a,b)=>a.width-b.width);const p=im.find(i=>i.width>=200)||im[im.length-1];return p?p.url:''}
+function skLicence(r){const l=r.license;return l?(l.label||l.fullName||l.slug||''):''}
+async function skfbSearch(more){if(skfb.busy)return;skfb.busy=true;skfb.msg='Searching…';showSkfb();
+  try{const url=more&&skfb.next?skfb.next:SKFB_API+'/search?type=models&downloadable=true&count=24&q='+encodeURIComponent(skfb.q);
+    const r=await fetch(url);if(!r.ok)throw new Error(r.status);const j=await r.json();
+    skfb.results=more?skfb.results.concat(j.results||[]):(j.results||[]);skfb.next=j.next||null;
+    skfb.msg=skfb.results.length?'':'No downloadable models found. Try other words, for example “bronze ding” or “celadon”.'}
+  catch(e){skfb.msg='Sketchfab could not be reached. Check your internet connection and try again.'}
+  skfb.busy=false;showSkfb()}
+function showSkfb(){if(mode!='design')setMode('design');
+  const P=$('#props'),tok=skfbToken();
+  P.innerHTML=`<div id="skPanel"><h2>Find a 3D model on Sketchfab</h2>
+  <p class="hint" style="margin:0 0 10px">Only models that the author lets you download are shown. Select a room first. The model goes into the selected room, or into the selected wall case.</p>
+  <div style="display:flex;gap:6px;margin-bottom:8px"><input id="skQ" style="flex:1;min-width:0" placeholder="For example: chinese bronze" value="${esc(skfb.q)}"><button class="btn primary" id="skGo">Search</button></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${tok?`<span class="hint" style="margin:0">Signed in to Sketchfab.</span><button class="btn" id="skOut">Sign out</button>`:`<button class="btn" id="skIn">Log in with Sketchfab</button><span class="hint" style="margin:0">Needed to add a model. The account is free.</span>`}</div>
+  <p class="hint" id="skMsg">${esc(skfb.msg)}</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${skfb.results.map((r,i)=>`<div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column">
+    <img src="${esc(skThumb(r))}" alt="" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;background:#ddd">
+    <div style="padding:6px;display:flex;flex-direction:column;gap:4px;flex:1"><b style="font-size:13px;line-height:1.25">${esc(r.name||'Untitled')}</b>
+    <small>${esc((r.user&&(r.user.displayName||r.user.username))||'')}${skLicence(r)?' · '+esc(skLicence(r)):''}</small>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:4px"><button class="btn primary" data-skadd="${i}" style="justify-content:center;font-size:13px;padding:6px;white-space:normal">Add to room</button>
+    <a class="btn" href="${esc(r.viewerUrl||'https://sketchfab.com/3d-models/'+r.uid)}" target="_blank" rel="noopener" style="justify-content:center;text-decoration:none;color:inherit;font-size:13px;padding:6px;white-space:normal">Open on Sketchfab</a></div></div></div>`).join('')}</div>
+  ${skfb.next?'<div class="stackb" style="margin-top:8px"><button class="btn" id="skMore">Show more</button></div>':''}
+  <p class="hint">Check the licence of each model and give credit to the author. A model made from photographs is a reconstruction, not the real object.</p>
+  <div class="stackb" style="margin-top:8px"><button class="btn" id="skX">Close</button></div></div>`;
+  const q=$('#skQ');q.onkeydown=e=>{if(e.key=='Enter')$('#skGo').click()};
+  $('#skGo').onclick=()=>{skfb.q=q.value.trim();if(skfb.q)skfbSearch(false)};
+  if($('#skMore'))$('#skMore').onclick=()=>skfbSearch(true);
+  if($('#skIn'))$('#skIn').onclick=skfbLogin;
+  if($('#skOut'))$('#skOut').onclick=()=>{skfbForget();skfb.msg='Signed out.';showSkfb()};
+  $('#skX').onclick=()=>{skfb.msg='';drawProps()};
+  P.querySelectorAll('[data-skadd]').forEach(b=>b.onclick=()=>skfbAdd(skfb.results[+b.dataset.skadd]));
+}
+function skSay(m){skfb.msg=m;const e=$('#skMsg');if(e)e.textContent=m}
+async function skfbAdd(r){if(!r||skfb.busy)return;
+  if(!targetRoom()){skSay('Select a room on the plan first.');return}
+  const tok=skfbToken();if(!tok){skSay(SKFB_CLIENT_ID?'Please log in with Sketchfab first.':'Adding directly is not ready yet. Click “Open on Sketchfab”, download the model as GLB, then use “Upload 3D model (.glb)”.');return}
+  skfb.busy=true;skSay('Asking Sketchfab for “'+(r.name||'the model')+'”…');
+  try{const d=await fetch(SKFB_API+'/models/'+r.uid+'/download',{headers:{Authorization:'Bearer '+tok}});
+    if(d.status==401){skfbForget();throw new Error('Your Sketchfab sign-in has ended. Please log in again.')}
+    if(!d.ok)throw new Error('Sketchfab does not allow this model to be downloaded. Try another one.');
+    const j=await d.json(),pick=j.glb||j.gltf;if(!pick||!pick.url)throw new Error('This model has no GLB or glTF file. Try another one.');
+    if(pick.size>80e6&&!confirm('This model is '+Math.round(pick.size/1e6)+' MB. It will load slowly. Add it anyway?'))throw new Error('');
+    skSay('Downloading'+(pick.size?' ('+Math.max(1,Math.round(pick.size/1e6))+' MB)':'')+'…');
+    const bin=new Uint8Array(await (await fetch(pick.url)).arrayBuffer());
+    skSay('Preparing the model…');
+    const glb=isGlb(bin)?bin:zipToGlb(bin);
+    let lic=skLicence(r),who=r.user&&(r.user.displayName||r.user.username)||'';
+    if(!lic){try{const m=await (await fetch(SKFB_API+'/models/'+r.uid)).json();lic=skLicence(m);who=who||(m.user&&m.user.displayName)||''}catch(e){}}
+    const link=r.viewerUrl||'https://sketchfab.com/3d-models/'+r.uid;
+    const aid=uid(),fname=(r.name||'model').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)+'.glb';
+    putAsset(aid,new Blob([glb],{type:'model/gltf-binary'}));
+    skfb.busy=false;skfb.msg='';
+    const it=placeModel(aid,fname,{title:r.name||'',credit:'3D model: “'+(r.name||'Untitled')+'” by '+(who||'unknown')+', Sketchfab'+(lic?', '+lic:'')+'.',note:'Sketchfab model: '+link+(lic?' Licence: '+lic+'.':'')+' Downloaded '+new Date().toISOString().slice(0,10)+'. Check the size, the object facts and the licence.'});
+    if(it)toast('Added “'+(r.name||'the model')+'”. Set its size in the right panel.')}
+  catch(e){skfb.busy=false;if(e.message)skSay(e.message.length<200?e.message:'The model could not be added.');else skSay('')}}
+function isGlb(b){return b.length>12&&b[0]==0x67&&b[1]==0x6c&&b[2]==0x54&&b[3]==0x46}
+/* pack a glTF zip (scene.gltf + .bin + textures) into one GLB file */
+function zipToGlb(zipBytes){
+  const files=fflate.unzipSync(zipBytes),names=Object.keys(files);
+  const g=names.find(n=>/\.glb$/i.test(n));if(g)return files[g];
+  const gn=names.filter(n=>/\.gltf$/i.test(n)).sort((a,b)=>a.length-b.length)[0];if(!gn)throw new Error('The download has no model file.');
+  const dir=gn.includes('/')?gn.slice(0,gn.lastIndexOf('/')+1):'';
+  const json=JSON.parse(new TextDecoder().decode(files[gn]));
+  const get=uri=>{if(/^data:/.test(uri)){const b=atob(uri.slice(uri.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+    let p=dir+decodeURIComponent(uri);const parts=[];p.split('/').forEach(s=>{if(s=='..')parts.pop();else if(s&&s!='.')parts.push(s)});p=parts.join('/');
+    const f=files[p]||files[Object.keys(files).find(k=>k.toLowerCase()==p.toLowerCase())];if(!f)throw new Error('A part of the model is missing: '+uri);return f};
+  const chunks=[];let len=0;const add=a=>{const off=len;chunks.push(a);len+=a.length;const pad=(4-len%4)%4;if(pad){chunks.push(new Uint8Array(pad));len+=pad}return off};
+  const bufOff=(json.buffers||[]).map(b=>add(b.uri!=null?get(b.uri):new Uint8Array(b.byteLength||0)));
+  (json.bufferViews||[]).forEach(v=>{v.byteOffset=(v.byteOffset||0)+bufOff[v.buffer||0];v.buffer=0});
+  json.bufferViews=json.bufferViews||[];
+  (json.images||[]).forEach(im=>{if(im.uri==null)return;const a=get(im.uri);
+    const m=/^data:([^;,]+)/.exec(im.uri),ext=(im.uri.split('?')[0].split('.').pop()||'').toLowerCase();
+    im.mimeType=im.mimeType||(m?m[1]:ext=='png'?'image/png':ext=='webp'?'image/webp':ext=='ktx2'?'image/ktx2':'image/jpeg');
+    im.bufferView=json.bufferViews.push({buffer:0,byteOffset:add(a),byteLength:a.length})-1;delete im.uri});
+  json.buffers=[{byteLength:len}];
+  let js=new TextEncoder().encode(JSON.stringify(json));const jp=(4-js.length%4)%4;if(jp){const t=new Uint8Array(js.length+jp);t.set(js);t.fill(0x20,js.length);js=t}
+  const total=12+8+js.length+8+len,out=new Uint8Array(total),dv=new DataView(out.buffer);
+  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);
+  dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
+  let o=20+js.length;dv.setUint32(o,len,true);dv.setUint32(o+4,0x004E4942,true);o+=8;for(const c of chunks){out.set(c,o);o+=c.length}
+  return out}
+$('#aSkfb').onclick=()=>showSkfb();
 $('#bMine').onclick=()=>showMine();
 $('#bExport').onclick=()=>exportFile().catch(()=>toast('The file could not be saved.'));
 $('#bImport').onclick=()=>confirmBox('Opening a file replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.',()=>{drawProps();$('#fOpen').click()});
