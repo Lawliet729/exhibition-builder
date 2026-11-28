@@ -712,20 +712,9 @@ const PC={},PSIZE={tatami:1.8,'paper screens':1.8,bamboo:1.5,'temple frame':5.2,
 function bigPat(pat,col){const c=document.createElement('canvas');const W=pat=='temple frame'?2048:1024,H=1024;c.width=W;c.height=H;const g=c.getContext('2d');let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);let r=n>>16&255,gg=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(r)},${f(gg)},${f(b)})`};
   const grain=(x,y,w,h,base,a)=>{g.fillStyle=base;g.fillRect(x,y,w,h);for(let i=0;i<w*h/300;i++){g.fillStyle=`rgba(0,0,0,${rnd()*a})`;g.fillRect(x+rnd()*w,y+rnd()*h,1+rnd()*2,6+rnd()*30)}};
-  if(pat=='temple frame'){ // dark timber frame, shoji transom, open view onto an autumn garden
+  if(pat=='temple frame'){ // dark timber frame, shoji transom, plain plaster panels
     const wood=col,yT=H*.05,yS=H*.27,yB=H*.32,yF=H*.965;
-    const gs=()=>{let u=0;for(let k=0;k<4;k++)u+=rnd();return u/2-1};
-    const sky=g.createLinearGradient(0,yB,0,yF);sky.addColorStop(0,'#dfe3cf');sky.addColorStop(.55,'#9fb27a');sky.addColorStop(1,'#4d6a35');g.fillStyle=sky;g.fillRect(0,yB,W,yF-yB);
-    const blob=(cx,cy,R,cols,n,a,rr)=>{for(let i=0;i<n;i++){const x=cx+gs()*R,y=cy+gs()*R*.7,r=rr*(.5+rnd());g.globalAlpha=a*(.6+rnd()*.4);g.fillStyle=cols[Math.floor(rnd()*cols.length)];g.beginPath();g.ellipse(x,y,r*1.4,r,rnd()*3,0,7);g.fill()}g.globalAlpha=1};
-    for(let i=0;i<10;i++)blob(rnd()*W,yB+(yF-yB)*(.25+rnd()*.35),160,['#5f7f3c','#7d9a4a','#4e6d33','#93a85a'],120,.3,22);
-    const fams=[['#b8231c','#d2321f','#9c1a1f','#e04a2a'],['#d9561f','#ec7a2a','#c4471c'],['#e8a536','#f1c24a','#d98b2a'],['#6d9440','#88ad4e','#557a33'],['#c42a24','#e2562a','#f08a33']];
-    blob(W/2,yB+(yF-yB)*.55,W*.6,['#557a33','#6d9440','#47692c','#7f9f4b'],1400,.55,9);
-    for(let t=0;t<11;t++){const x=rnd()*W,cy=yB+(yF-yB)*(.18+rnd()*.25),R=150+rnd()*110,fam=fams[Math.floor(rnd()*fams.length)];
-      g.strokeStyle='rgba(50,38,30,.9)';g.lineWidth=7+rnd()*6;g.beginPath();g.moveTo(x+(rnd()-.5)*40,yF-10);g.quadraticCurveTo(x+(rnd()-.5)*80,cy+R*.6,x+(rnd()-.5)*30,cy+R*.15);g.stroke();
-      g.lineWidth=3;for(let k=0;k<6;k++){g.beginPath();g.moveTo(x,cy+R*.25);g.quadraticCurveTo(x+(rnd()-.5)*R,cy,x+(rnd()-.5)*R*2,cy+(rnd()-.6)*R*.6);g.stroke()}
-      blob(x,cy,R,fam,1100,.8,6.5)}
-    for(let i=0;i<30;i++){const x=rnd()*W,y=yF-25-rnd()*50;blob(x,y,45,['#3f5f2c','#4f7034','#5d7d3a'],70,.9,10)}
-    const moss=g.createLinearGradient(0,yF-40,0,yF);moss.addColorStop(0,'rgba(70,95,45,0)');moss.addColorStop(1,'rgba(60,85,40,.95)');g.fillStyle=moss;g.fillRect(0,yF-40,W,40);
+    g.fillStyle='#e6dcc6';g.fillRect(0,yB,W,yF-yB);for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.035})`;g.fillRect(rnd()*W,yB+rnd()*(yF-yB),2+rnd()*5,2+rnd()*5)}
     g.fillStyle='#ece3cb';g.fillRect(0,yT,W,yS-yT);for(let i=0;i<1500;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.04})`;g.fillRect(rnd()*W,yT+rnd()*(yS-yT),3,3)}
     g.fillStyle=shade(wood,1.15);for(let x=0;x<=W;x+=W/24)g.fillRect(x-3,yT,6,yS-yT);for(let y=yT;y<=yS;y+=(yS-yT)/4)g.fillRect(0,y-3,W,6);
     grain(0,0,W,yT,wood,.25);grain(0,yS,W,yB-yS,wood,.25);grain(0,yF,W,H-yF,shade(wood,.8),.25);
