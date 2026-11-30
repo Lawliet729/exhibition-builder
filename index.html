@@ -20,6 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--panel)}
 .brand{font-weight:700;font-size:17px;white-space:nowrap}
 .brand span{color:var(--seal)}
+.brand .credit{display:block;font-weight:400;font-size:11px;color:var(--muted,#666);margin-top:1px}
 #exTitle{flex:1 1 220px;border:1px solid transparent;background:transparent;border-radius:6px;padding:6px 8px;font-size:16px;font-weight:500}
 #exTitle:hover,#exTitle:focus{border-color:var(--line);outline:none}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -85,7 +86,7 @@ input[type=color]{height:38px;padding:2px!important}
 
 <div class="app">
 <header>
-  <div class="brand">Exhibition <span>Builder</span></div>
+  <div class="brand">Exhibition <span>Builder</span><small class="credit">Designed by Yutong Li</small></div>
   <input id="exTitle" aria-label="Exhibition title" value="">
   <div class="seg" role="group" aria-label="Mode">
     <button id="mDesign" aria-pressed="true">Design</button>
