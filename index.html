@@ -641,7 +641,7 @@ const TEMPLATES=[
   rooms:[
    {k:'g',name:'Garden path',x:0,y:0,w:9,h:9,entry:'s',outdoor:true,decor:'roji',wall:'#6f7c45',wallPat:'bamboo',floor:'#5d7438',floorPat:'moss',ceil:'#2a2926',hgt:2,light:1.2,theme:''},
    {k:'p',name:'Waiting pavilion',x:9,y:4,w:6,h:5,decor:'machiai',wall:'#4f473d',wallPat:'pavilion posts',floor:'#a39478',floorPat:'earth',ceil:'#cfae80',ceilPat:'boards and rafters',hgt:3,light:1.15,theme:''},
-   {k:'t',name:'Tea room',theme:'The host prepares tea on the left, under the low ceiling. Guests sit on the right, facing the alcove.',x:9,y:-1,w:6,h:5,decor:'chashitsu',host:{x:0,y:0,w:3.4,h:2.2,pillar:2},ro:{x:2.7,y:1.6},hostDoor:{side:'w',t:.75},guestBand:['e','s'],wall:'#9c8256',wallPat:'clay plaster',floor:'#8d8a5a',floorPat:'tatami mats',ceil:'#b59d70',ceilPat:'reed and bamboo',hgt:2.9,light:.9},
+   {k:'t',name:'Tea room',theme:'The host prepares tea on the left, under the low ceiling. Guests sit on the right, facing the alcove.',x:9,y:-1,w:6,h:5,decor:'chashitsu',host:{x:0,y:0,w:3.4,h:2.2,pillar:1.1,sodeBottom:1.25},ro:{x:1.42,y:1.9},hostDoor:{side:'w',t:.75},guestBand:['e','s'],wall:'#9c8256',wallPat:'clay plaster',floor:'#8d8a5a',floorPat:'tatami mats',ceil:'#b59d70',ceilPat:'reed and bamboo',hgt:2.9,light:.9},
    {k:'a',name:'Alcove',x:12.4,y:-2,w:2.2,h:1,decor:'tokonoma',pillarEnd:'a',wall:'#8f754c',wallPat:'clay plaster',floor:'#6b3f26',floorPat:'wood',ceil:'#b59d70',ceilPat:'reed and bamboo',hgt:2.3,light:.9,theme:'The alcove is on the guests’ side. It holds one hanging scroll or one object.'}],
   doors:[['g','p','open'],['g','t','none'],['t','a','open']],
   items:[['p','text','e',2.5,{title:'Welcome',label:'Write your introduction here. Visitors walk along the garden path, rest in the waiting pavilion, and then enter the tea room.',w:1.3,h:1.0,cy:1.6,bg:'#efe6d2',ink:'#3a2a1c',ink2:'#4a3b2c'}]]}
@@ -981,9 +981,10 @@ function buildDecor(sc,rm){
       // host's mat laid the other way, a thin natural middle pillar and a short screening wall that stops above the floor
       const tm=surfMat({floor:'#938f5c',floorPat:'tatami mats'},'floor',hd,hw);const fm=new THREE.Mesh(new THREE.PlaneGeometry(hd,hw),tm);fm.rotation.set(-Math.PI/2,0,Math.PI/2);fm.position.set(x0+hw/2,.006,z0+hd/2);sc.add(fm);
       [[x0+hw/2,z0+hd,hw,.04],[x0+hw,z0+hd/2,.04,hd]].forEach(([x,z,w,d])=>add(new THREE.BoxGeometry(w,.012,d),lam('#24221b'),x,.008,z));
-      if(hz0.pillar!=null){const px=x0+hz0.pillar,pz=z0+hd,np=add(new THREE.CylinderGeometry(.045,.055,lh,10),new THREE.MeshLambertMaterial({map:barkTex()}),px,lh/2,pz);np.rotation.z=.025;
-        const sbH=lh-.6,sb=add(new THREE.BoxGeometry(hz0.pillar,sbH,.07),surfMat(rm,'wall',hz0.pillar,sbH,sbH/H),x0+hz0.pillar/2,.6+sbH/2,pz);
-        add(new THREE.BoxGeometry(hz0.pillar,.03,.09),wood,x0+hz0.pillar/2,.6,pz);W3.segs.push([x0,pz,px,pz]);block(px,pz,.08,.08)}
+      if(hz0.pillar!=null){const px=x0+hz0.pillar,pz=z0+hd,cv=new THREE.QuadraticBezierCurve3(new THREE.Vector3(px,0,pz),new THREE.Vector3(px+.09,lh*.55,pz+.02),new THREE.Vector3(px,lh,pz));
+        add(new THREE.TubeGeometry(cv,24,.038,10,false),new THREE.MeshLambertMaterial({color:new THREE.Color('#c9b08a').convertSRGBToLinear(),map:barkTex()}),0,0,0);
+        const sw=hz0.pillar,bot=hz0.sodeBottom||1.25,sbH=lh-bot;add(new THREE.BoxGeometry(sw,sbH,.06),surfMat(rm,'wall',sw,sbH,sbH/H),x0+sw/2,bot+sbH/2,pz);
+        const bm=add(new THREE.CylinderGeometry(.018,.018,sw,10),lam('#b9a46a'),x0+sw/2,bot-.01,pz);bm.rotation.z=Math.PI/2;block(px,pz,.07,.07)}
       if(rm.hostDoor){const d=rm.hostDoor,w=.8,h=1.6,sh=new THREE.Shape();sh.moveTo(-w/2,0);sh.lineTo(w/2,0);sh.lineTo(w/2,h-w/2);sh.absarc(0,h-w/2,w/2,0,Math.PI,false);sh.lineTo(-w/2,0);
         const q=onWall(d.side,d.t,.125),m=new THREE.Mesh(new THREE.ShapeGeometry(sh,24),lam('#d6ccb6'));m.position.set(q.x,0,q.z);m.rotation.y=q.ry;sc.add(m)}}
     // dark paper band at the foot of the guests' walls, white on the host's side
