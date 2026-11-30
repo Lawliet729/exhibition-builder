@@ -630,8 +630,8 @@ async function loadDefault(empty){
   catch(e){toast('The sample could not be loaded.')}
   setCloud('Saved in this browser only.')}
 function chooseSample(){if(mode!='design')setMode('design');
-  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">The complete sample exhibition</button><button class="btn" id="smE">The same rooms, empty, ready for my own uploads</button><button class="btn" id="smX">Cancel</button></div>`;
-  $('#smC').onclick=()=>loadDefault();$('#smE').onclick=()=>loadDefault(true);$('#smX').onclick=()=>drawProps();
+  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">The complete sample exhibition</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “Kiln Light rooms”.</p>`;
+  $('#smC').onclick=()=>loadDefault();$('#smX').onclick=()=>drawProps();
 }
 $('#bSample').onclick=chooseSample;
 /* ---------- gallery templates: connected rooms with their own walls, fittings and layout ---------- */
@@ -657,9 +657,11 @@ function chooseNew(){if(mode!='design')setMode('design');
   const P=$('#props');P.innerHTML=`<h2>Start a new exhibition</h2><p class="hint" style="margin:0 0 12px">This replaces the exhibition you are working on now. Anything you saved under “Current exhibitions” stays there.</p>
   <div class="stackb"><button class="btn" id="nwE" style="white-space:normal;text-align:left;display:block"><b>Empty grid</b><br><small>Draw your own rooms.</small></button>
   ${TEMPLATES.map((T,i)=>`<button class="btn" data-tpl="${i}" style="white-space:normal;text-align:left;display:block"><b>${esc(T.name)}</b><br><small>${esc(T.desc)}</small></button>`).join('')}
+  <button class="btn" id="nwK" style="white-space:normal;text-align:left;display:block"><b>Kiln Light rooms</b><br><small>The rooms of the sample exhibition “From Kiln Light to Ocean Blue”, with their walls and colours, but empty, ready for your own works.</small></button>
   <button class="btn" id="nwX">Cancel</button></div>`;
   $('#nwE').onclick=()=>{S={title:'Untitled exhibition',intro:'',rooms:[],items:[]};URLS={};DB.clear();sel=null;save();refresh();setTool('room')};
   P.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>loadTemplate(TEMPLATES[b.dataset.tpl]));
+  $('#nwK').onclick=()=>loadDefault(true);
   $('#nwX').onclick=()=>drawProps()}
 $('#bNew').onclick=chooseNew;
 function confirmBox(msg,fn){ // in-page confirmation
