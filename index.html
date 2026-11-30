@@ -1020,6 +1020,10 @@ function buildDecor(sc,rm){
     spots.slice(2,4).forEach(([x,z])=>{tree(sc,x,z,3.6+rnd()*1.6,rnd);block(x,z,.2,.2)});
     if(spots[4])rock(spots[4][0],spots[4][1],.35);if(spots[5])rock(spots[5][0],spots[5][1],.25)}
 }
+// Walls of two touching rooms must never share a face: shared faces flicker (z-fighting) as you walk through the doorway.
+// So each wall reaches 4 mm past the room edge into its neighbour's wall (its back face is hidden inside it),
+// and each room's wall ends stop at a slightly different length (WX), so door jambs never share a face either.
+const WT=.124,WO=.12-.124/2,WX=rm=>.06+.0013*(S.rooms.indexOf(rm)%12);
 function buildWorld(){
   if(!W3){const r=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
     W3={r,cam:new THREE.PerspectiveCamera(66,1,.05,200),yaw:0,pitch:0,keys:{},picks:[],segs:[]};
@@ -1036,17 +1040,17 @@ function buildWorld(){
     const L=new THREE.PointLight(0xfff0d8,1.2*(rm.light||1)*(rm.spots?.25:1),Math.max(rm.w,rm.h)*1.5,1);L.position.set(cx,H-.5,cz);sc.add(L);
     ['n','s','w','e'].forEach(side=>{
       solids(rm,side).forEach(([a,b])=>{const p=at(rm,side,a),q=at(rm,side,b),len=b-a;
-        const m=new THREE.Mesh(new THREE.BoxGeometry(len+.12,H,.12),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*.06,H/2,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+        const m=new THREE.Mesh(new THREE.BoxGeometry(len+2*WX(rm),H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO,H/2,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
         W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12])});
       openings(rm,side).forEach(([a,b,oid])=>{const p=at(rm,side,a),q=at(rm,side,b),op=oid&&doorShape(rm.id,oid)=='open',dh=op?(R(oid)?.outdoor&&!rm.outdoor?H-.4:Math.min(H,R(oid)?.hgt||4)):Math.min(2.8,H-.2);if(op&&H-dh<.01)return;
         if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Rr=Math.min(1.4,L/2-.04,(H-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
           const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(cx-hc,0);sh.absarc(cx,cy,Rr,a1,a2,true);sh.lineTo(L,0);sh.lineTo(L,H);sh.lineTo(0,H);sh.closePath();
-          const ge=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false,curveSegments:64});ge.translate(-L/2,0,-.06);
+          const ge=new THREE.ExtrudeGeometry(sh,{depth:WT,bevelEnabled:false,curveSegments:64});ge.translate(-L/2,0,-WT/2);
           const wm=sideMat(rm,side,1,1),rev=new THREE.MeshLambertMaterial({color:new THREE.Color('#6f6b64').convertSRGBToLinear().multiplyScalar(rm.spots?.5:1)});
-          const m=new THREE.Mesh(ge,[wm,rev]);m.position.set((p.x+q.x)/2+p.nx*.06,0,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+          const m=new THREE.Mesh(ge,[wm,rev]);m.position.set((p.x+q.x)/2+p.nx*WO,0,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
           return}
         if(rm.outdoor)return; // no lintel over openings in a garden fence
-        const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,H-dh,.12),sideMat(rm,side,b-a,H-dh,(H-dh)/H));m.position.set((p.x+q.x)/2+p.nx*.06,dh+(H-dh)/2,(p.y+q.y)/2+p.ny*.06);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)});
+        const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,H-dh,WT),sideMat(rm,side,b-a,H-dh,(H-dh)/H));m.position.set((p.x+q.x)/2+p.nx*WO,dh+(H-dh)/2,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)});
     });
     if(rm.entry){const c=sideLen(rm,rm.entry)/2,p=at(rm,rm.entry,c);const pv=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry=='n'||rm.entry=='s'?6:8,rm.entry=='n'||rm.entry=='s'?8:6),lam('#8c8679'));pv.rotation.x=-Math.PI/2;pv.position.set(p.x-p.nx*4,0,p.y-p.ny*4);sc.add(pv)}
   });
@@ -1139,7 +1143,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   const k=W3.keys,c=W3.cam;W3.yaw+=((k.l?1:0)-(k.r?1:0))*1.8*dt;const mv=((k.f?1:0)-(k.b?1:0))*3*dt;
   if(mv){let x=c.position.x-Math.sin(W3.yaw)*mv,z=c.position.z-Math.cos(W3.yaw)*mv;[x,z]=collide(x,z);c.position.x=x;c.position.z=z}
   c.rotation.set(W3.pitch,W3.yaw,0,'YXZ');
-  const rm=roomAt(c.position.x,c.position.z),nm=rm?rm.name:'Outside';if(nm!=lastRoom){lastRoom=nm;$('#roomName').textContent=rm&&rm.theme?nm+'. '+rm.theme:nm}
+  const rm=roomAt(c.position.x,c.position.z),nm=rm?rm.name:'Outside',deep=!rm||Math.min(c.position.x-rm.x,rm.x+rm.w-c.position.x,c.position.z-rm.y,rm.y+rm.h-c.position.z)>.35;if(nm!=lastRoom&&(deep||!lastRoom)){ // switch the room name only once well inside, so it does not flash at a doorway
+  lastRoom=nm;$('#roomName').textContent=rm&&rm.theme?nm+'. '+rm.theme:nm}
   (W3.videos||[]).forEach(v=>{if(!v.muted&&v._pos){const d=c.position.distanceTo(v._pos);v.volume=Math.max(0,Math.min(1,1-(d-2.5)/9))}});
   W3.r.render(W3.sc,c)}
 
