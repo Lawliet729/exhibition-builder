@@ -1,4 +1,4 @@
-# Exhibition Builder
+# Artopia: Build a virtual exhibition
 
 A web page where students design a gallery, upload images, 3D models (.glb) and video, and walk through the result.
 
