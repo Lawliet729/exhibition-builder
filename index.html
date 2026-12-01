@@ -120,6 +120,7 @@ input[type=color]{height:38px;padding:2px!important}
         <button class="btn" id="aCase">Add wall case for 3D models</button>
         <button class="btn" id="aBench">Add gallery bench</button>
         <button class="btn" id="aPod">Add podium</button>
+        <button class="btn" id="aSpot">Add spotlight</button>
       </div>
       <input type="file" id="fImg" accept="image/*" multiple hidden>
       <input type="file" id="fGlb" accept=".glb,model/gltf-binary" hidden>
@@ -330,6 +331,8 @@ function drawPlan(){
     if(it.mount=='wall'){const horiz=it.side=='n'||it.side=='s',w=it.w,th=it.type=='case'?(it.depth||.6):.26,off=it.type=='case'?.12+th/2:.3,x=p.x+p.nx*off-(horiz?w/2:th/2),y=p.y+p.ny*off-(horiz?th/2:w/2);
       h+=`<rect x="${x}" y="${y}" width="${horiz?w:th}" height="${horiz?th:w}" fill="${it.type=='case'?'#b9b2a3':col}" ${s?'stroke="var(--ink)" stroke-width=".1"':''} data-item="${it.id}" style="cursor:grab"><title>${esc(it.title||'Untitled')}</title></rect>`;
       h+=`<text x="${p.x+p.nx*1}" y="${p.y+p.ny*1+.25}" font-size=".62" text-anchor="middle" fill="${col}" pointer-events="none">${i+1}</text>`}
+    else if(it.type=='spot'){const a=spotAim(it,p);
+      h+=`<line x1="${p.x}" y1="${p.y}" x2="${a.x}" y2="${a.z}" stroke="#d9a400" stroke-width=".06" stroke-dasharray=".2 .12" pointer-events="none"/><circle cx="${p.x}" cy="${p.y}" r=".28" fill="#f2c230" ${s?'stroke="var(--seal)" stroke-width=".1"':'stroke="#222" stroke-width=".05"'} data-item="${it.id}" style="cursor:grab"><title>${esc(it.title||'Spotlight')}</title></circle>`}
     else if(it.type=='bench'||it.type=='podium'){const w=it.w||1,d=it.d||.5;
       h+=`<rect x="${p.x-w/2}" y="${p.y-d/2}" width="${w}" height="${d}" fill="${esc(it.col||'#2f2c29')}" ${s?'stroke="var(--seal)" stroke-width=".1"':'stroke="#fff" stroke-width=".04"'} data-item="${it.id}" style="cursor:grab" transform="rotate(${it.rot||0} ${p.x} ${p.y})"><title>${esc(it.title||'')}</title></rect>`}
     else{const z=caseOf(it)?Math.min(.32,Math.max(.2,(it.size||1)*.4)):Math.max(.5,(it.size||1)*.5);
@@ -414,6 +417,12 @@ function drawProps(){
     P.querySelectorAll('[data-sidecol]').forEach(el=>el.oninput=()=>{const c=P.querySelector(`[data-sidechk="${el.dataset.sidecol}"]`);c.checked=true;sideSet(el.dataset.sidecol,true)});
     P.querySelectorAll('[data-door]').forEach(el=>el.onchange=()=>{S.doors=S.doors||{};const k=doorKey(r.id,el.dataset.door);if(el.value)S.doors[k]=el.value;else delete S.doors[k];save();drawPlan()});return}
   if(sel&&sel.kind=='item'){const it=S.items.find(i=>i.id==sel.id);if(!it){sel=null;return drawProps()}
+    if(it.type=='spot'){P.innerHTML=`<h2>Spotlight</h2>${fld('title','Name (for your reference)',it.title)}
+      <div class="row2">${fld('light','Light colour',it.light||'#fff1dc','color')}${fld('col','Lamp colour',it.col||'#1e1e1e','color')}</div>
+      <div class="row2">${fld('power','Brightness (0.5 to 6)',it.power??2.5,'number','min="0.5" max="6" step="0.5"')}${fld('beam','Beam width (degrees)',it.beam??24,'number','min="8" max="60" step="2"')}</div>
+      <p class="hint">The lamp hangs from the ceiling. Drag it in the plan to move it. To aim it, open “Walk through”, then drag the lamp and let go on the work or spot you want to light.</p>
+      <div class="stackb"><button class="btn" id="aimReset">Aim at the nearest wall again</button><button class="btn danger" id="del">Delete</button></div>`;bindProps(it,false);
+      $('#aimReset').onclick=()=>{delete it.tx;delete it.ty;delete it.tz;save();toast('The spotlight now points at the nearest wall.')};return}
     if(it.type=='bench'||it.type=='podium'){P.innerHTML=`<h2>${it.type=='bench'?'Gallery bench':'Podium'}</h2>${fld('title','Name (for your reference)',it.title)}
       <div class="row2">${fld('col','Colour',it.col||FURN[it.type].col,'color')}${fld('rot','Turn (degrees)',it.rot||0,'number','step="15"')}</div>
       <div class="row2">${fld('w','Length (m)',it.w,'number','min="0.3" step="0.1"')}${fld('d','Depth (m)',it.d,'number','min="0.2" step="0.05"')}</div>
@@ -499,10 +508,14 @@ function targetRoom(){let r=sel&&sel.kind=='room'?R(sel.id):sel&&sel.kind=='item
 function addItem(o){const it={id:uid(),title:'',artist:'',date:'',medium:'',dims:'',coll:'',label:'',note:'',...o};S.items.push(it);sel={kind:'item',id:it.id};save();drawPlan();drawProps();drawList();return it}
 function wallItem(r,o){const f=freeSpot(r);return addItem({mount:'wall',room:r.id,side:f.side,t:f.t,w:1.2,cy:1.6,...o})}
 $('#aTxt').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'text',title:'Wall text',label:'Write the room introduction here.',w:1.4,h:1.05,cy:1.6,bg:'#1d1c19'})};
+function spotAim(it,p){if(it.tx!=null)return{x:it.tx,y:it.ty,z:it.tz};const w=snapWall(p.x,p.y,.1);if(w){const q=at(R(w.room),w.side,w.t);return{x:q.x+q.nx*.2,y:1.6,z:q.y+q.ny*.2}}return{x:p.x,y:0,z:p.y}}
 const FURN={bench:{title:'Gallery bench',w:1.8,d:.5,hgt:.45,col:'#2f2c29'},podium:{title:'Podium',w:.55,d:.45,hgt:1.05,col:'#7a2f27'}};
 function addFurn(type){const r=targetRoom();if(!r)return;if(r.part){toast('Select a room, not a freestanding wall.');return}const k=S.items.filter(i=>i.room==r.id&&FURN[i.type]).length*.8;
   addItem({type,mount:'floor',room:r.id,fx:+Math.min(r.w-.6,r.w/2+k).toFixed(2),fy:+Math.min(r.h-.6,r.h/2+k).toFixed(2),rot:0,...FURN[type]});toast('Drag it into place in the plan.')}
-$('#aBench').onclick=()=>addFurn('bench');$('#aPod').onclick=()=>addFurn('podium');
+$('#aBench').onclick=()=>addFurn('bench');
+$('#aSpot').onclick=()=>{const r=targetRoom();if(!r)return;if(r.part){toast('Select a room, not a freestanding wall.');return}const k=S.items.filter(i=>i.room==r.id&&i.type=='spot').length*.7;
+  addItem({type:'spot',mount:'floor',room:r.id,fx:+Math.min(r.w-.5,r.w/2+k).toFixed(2),fy:+Math.min(r.h-.5,r.h/2).toFixed(2),rot:0,title:'Spotlight',light:'#fff1dc',power:2.5,beam:24,col:'#1e1e1e'});
+  toast('Drag it in the plan to place it. In Walk through, drag the light to aim it.')};$('#aPod').onclick=()=>addFurn('podium');
 $('#aCase').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'case',title:'Wall case',w:4.2,n:3,shelf:.9,ch:2.4,depth:.6,bg:'#ece7dc'})};
 $('#aVid').onclick=()=>{replaceTarget=null;texTarget=null;if(targetRoom())$('#fVid').click()};
 function videoAspect(url){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.preload='metadata';v.onloadedmetadata=()=>res(v.videoWidth/v.videoHeight||16/9);v.onerror=()=>res(16/9);v.src=url})}
@@ -987,13 +1000,13 @@ function patCanvas(pat,col){const key=pat+col;if(PC[key])return PC[key];if(FULLH
 const TEXC={};function imgTex(aid){return TEXC[aid]||(TEXC[aid]=new Promise(res=>new THREE.TextureLoader().load(URLS[aid],res,undefined,()=>res(null))))}
 function surfMat(rm,which,w,h,frac){let col=which=='wall'?rm.wall:which=='floor'?rm.floor:(rm.ceil||'#2a2926');
   const grad=which=='wall'&&rm.gradFrom&&!(rm.wallImg&&URLS[rm.wallImg]);if(grad)col='#ffffff';
-  const dim=rm.spots?.24:1,m=rm.spots?new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),vertexColors:grad,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:new THREE.Color(col).convertSRGBToLinear(),vertexColors:grad});
+  const dim=rm.spots?.24:1,m=rm.spots||PHONG?new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),vertexColors:grad,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:new THREE.Color(col).convertSRGBToLinear(),vertexColors:grad});
   const setMap=(tex,size,full)=>{if(!tex)return;const t=tex.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;if(full){const fr=frac||1;t.repeat.set(w/size,fr);t.offset.y=1-fr}else t.repeat.set(w/size,h/size);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.needsUpdate=true;m.map=t;m.color.setScalar(dim);m.needsUpdate=true};
   const img=rm[which+'Img'];
   if(img&&URLS[img])imgTex(img).then(t=>setMap(t,rm.tile||2));
   else{const pat=which=='wall'?rm.wallPat:which=='floor'?rm.floorPat:rm.ceilPat;if(pat&&pat!='plain')setMap(new THREE.CanvasTexture(patCanvas(pat,col)),PSIZE[pat]||2,which=='wall'&&FULLH[pat])}
   return m}
-function sideMat(rm,side,w,h,frac){const c=rm.sideCol&&rm.sideCol[side];if(!c)return surfMat(rm,'wall',w,h,frac);const col=new THREE.Color(c).convertSRGBToLinear().multiplyScalar(rm.spots?.24:1);return rm.spots?new THREE.MeshPhongMaterial({color:col,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:col})}
+function sideMat(rm,side,w,h,frac){const c=rm.sideCol&&rm.sideCol[side];if(!c)return surfMat(rm,'wall',w,h,frac);const col=new THREE.Color(c).convertSRGBToLinear().multiplyScalar(rm.spots?.24:1);return rm.spots||PHONG?new THREE.MeshPhongMaterial({color:col,shininess:6,specular:0x0a0a0a}):new THREE.MeshLambertMaterial({color:col})}
 function applyGrad(mesh,rm){if(!(Array.isArray(mesh.material)?mesh.material[0]:mesh.material).vertexColors)return;mesh.updateMatrixWorld(true);
   const pos=mesh.geometry.attributes.position,cols=new Float32Array(pos.count*3),v=new THREE.Vector3(),c1=new THREE.Color(rm.wall).convertSRGBToLinear(),c2=new THREE.Color(rm.wall2||rm.wall).convertSRGBToLinear(),c=new THREE.Color();
   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);const g=rm.gradFrom;
@@ -1132,7 +1145,7 @@ function buildDecor(sc,rm){
 // Walls of two touching rooms must never share a face: shared faces flicker (z-fighting) as you walk through the doorway.
 // So each wall reaches 4 mm past the room edge into its neighbour's wall (its back face is hidden inside it),
 // and each room's wall ends stop at a slightly different length (WX), so door jambs never share a face either.
-const WT=.124,WO=.12-.124/2,WX=rm=>.06+.0013*(S.rooms.indexOf(rm)%12);
+let PHONG=false;const WT=.124,WO=.12-.124/2,WX=rm=>.06+.0013*(S.rooms.indexOf(rm)%12);
 // does the room have a wall at this corner of the side (end 0 = start, 1 = end)? If not, the wall stops flush so it cannot overlap a wall of the next room on the same line
 function cornerWall(rm,side,end){const perp=side=='n'||side=='s'?(end?'e':'w'):(end?'s':'n'),atStart=side=='n'||side=='w',segs=solids(rm,perp),L=sideLen(rm,perp);
   return segs.some(([a,b])=>atStart?a<1e-6:b>L-1e-6)}
@@ -1142,12 +1155,13 @@ function buildWorld(){
     new ResizeObserver(()=>{const c=$('#cv');if(!c.clientWidth)return;r.setSize(c.clientWidth,c.clientHeight,false);W3.cam.aspect=c.clientWidth/c.clientHeight;W3.cam.updateProjectionMatrix()}).observe($('#walk'));
     bindWalk();requestAnimationFrame(loop)}
   (W3.videos||[]).forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});W3.videos=[];
+  PHONG=S.items.some(i=>i.type=='spot');W3.spots=[];
   const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0d0c);sc.fog=new THREE.Fog(0x0d0d0c,18,60);W3.sc=sc;W3.picks=[];W3.segs=[];
   sc.add(new THREE.HemisphereLight(0xfff6e8,0x3a3226,1.05));const sun=new THREE.DirectionalLight(0xffffff,.35);sun.position.set(10,20,8);sc.add(sun);
   const lam=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
   const TL=new THREE.TextureLoader();
   S.rooms.forEach(rm=>{const H=rm.hgt||4,cx=rm.x+rm.w/2,cz=rm.y+rm.h/2;
-    if(rm.part){const e=.12,bw=rm.w+2*e,bd=rm.h+2*e,hs=hostOf(rm),mt=new THREE.MeshLambertMaterial({color:new THREE.Color(rm.wall||'#f2f0eb').convertSRGBToLinear().multiplyScalar(hs&&hs.spots?.24:1)});
+    if(rm.part){const e=.12,bw=rm.w+2*e,bd=rm.h+2*e,hs=hostOf(rm),mt=new (PHONG||hs&&hs.spots?THREE.MeshPhongMaterial:THREE.MeshLambertMaterial)({color:new THREE.Color(rm.wall||'#f2f0eb').convertSRGBToLinear().multiplyScalar(hs&&hs.spots?.24:1)});
       const m=new THREE.Mesh(new THREE.BoxGeometry(bw,H,bd),mt);m.position.set(cx,H/2,cz);sc.add(m);
       const x0=rm.x-e,x1=rm.x+rm.w+e,z0=rm.y-e,z1=rm.y+rm.h+e;W3.segs.push([x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]);return}
     const f=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'floor',rm.w,rm.h));f.rotation.x=-Math.PI/2;f.position.set(cx,0,cz);sc.add(f);
@@ -1197,6 +1211,14 @@ function buildWorld(){
     const a=at(r,c.side,c.t-W/2),b=at(r,c.side,c.t+W/2),o=.12+D+.15;W3.segs.push([a.x+a.nx*o,a.y+a.ny*o,b.x+b.nx*o,b.y+b.ny*o])};
   S.items.forEach(it=>{const p=itemPos(it);if(!p)return;
     if(it.type=='case'){buildCase(it,p);return}
+    if(it.type=='spot'){const rr=hostOf(R(it.room)),H=rr?.hgt||4,a=spotAim(it,p),hm=new THREE.MeshPhongMaterial({color:new THREE.Color(it.col||'#1e1e1e').convertSRGBToLinear(),shininess:30});
+      const stem=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.3,8),hm);stem.position.set(p.x,H-.15,p.y);sc.add(stem);
+      const head=new THREE.Group();head.position.set(p.x,H-.34,p.y);sc.add(head);
+      const can=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.26,20),hm);can.rotation.x=Math.PI/2;head.add(can);
+      const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,20),new THREE.MeshBasicMaterial({color:new THREE.Color(it.light||'#fff1dc')}));lens.position.z=.131;head.add(lens);
+      const grab=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));head.add(grab);
+      const L=new THREE.SpotLight(new THREE.Color(it.light||'#fff1dc'),it.power??2.5,14,Math.min(1.2,(it.beam??24)*Math.PI/360),.45,1);L.position.copy(head.position);L.target.position.set(a.x,a.y,a.z);sc.add(L);sc.add(L.target);
+      head.lookAt(L.target.position);[stem,can,lens,grab].forEach(o=>o.userData.noAim=1);grab.userData.spot={it,L,head};W3.spots.push(grab);return}
     if(it.type=='bench'||it.type=='podium'){const rr=hostOf(R(it.room)),dim=rr&&rr.spots?.45:1,c=new THREE.Color(it.col||FURN[it.type].col).convertSRGBToLinear().multiplyScalar(dim),w=it.w||1,d=it.d||.5,ht=it.hgt||FURN[it.type].hgt;
       const m=new THREE.MeshLambertMaterial({color:c}),m2=new THREE.MeshLambertMaterial({color:c.clone().multiplyScalar(.7)}),g=new THREE.Group();g.position.set(p.x,0,p.y);g.rotation.y=-(it.rot||0)*Math.PI/180;sc.add(g);
       const box=(bw,bh,bd,x,y,z,mm)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),mm);o.position.set(x,y,z);g.add(o);return o};
@@ -1253,9 +1275,14 @@ function goTo(r,outside){const c=W3.cam;c.fov=66;c.updateProjectionMatrix();{con
 function bindWalk(){
   const cv=$('#cv');let down=null;
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,moved:0,tilt:e.button==2};cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down.moved+=Math.abs(dx)+Math.abs(dy);if(!down.tilt)W3.yaw-=dx*.005*W3.cam.fov/66;W3.pitch=Math.max(-1.1,Math.min(1.1,W3.pitch-dy*.004*W3.cam.fov/66));down.x=e.clientX;down.y=e.clientY});
-  cv.addEventListener('pointerup',e=>{if(down&&down.moved<6&&!down.tilt)pick(e);down=null});
+  const RC=new THREE.Raycaster(),ndc=e=>{const b=cv.getBoundingClientRect();return new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1)};
+  const spotHit=e=>{if(!W3.spots||!W3.spots.length)return null;RC.setFromCamera(ndc(e),W3.cam);const h=RC.intersectObjects(W3.spots,false)[0];return h?h.object.userData.spot:null};
+  const aimHit=e=>{RC.setFromCamera(ndc(e),W3.cam);return RC.intersectObjects(W3.sc.children,true).find(h=>h.object.isMesh&&!h.object.userData.noAim&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.5))};
+  cv.addEventListener('pointerdown',e=>{const sp=e.button==0&&spotHit(e);down={x:e.clientX,y:e.clientY,moved:0,tilt:e.button==2,spot:sp||null};if(sp)cv.style.cursor='grabbing';cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!down){cv.style.cursor=spotHit(e)?'grab':'';return}
+    if(down.spot){down.moved+=Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y);down.x=e.clientX;down.y=e.clientY;const h=aimHit(e);if(h){const {L,head}=down.spot;L.target.position.copy(h.point);L.target.updateMatrixWorld();head.lookAt(h.point)}return}const dx=e.clientX-down.x,dy=e.clientY-down.y;down.moved+=Math.abs(dx)+Math.abs(dy);if(!down.tilt)W3.yaw-=dx*.005*W3.cam.fov/66;W3.pitch=Math.max(-1.1,Math.min(1.1,W3.pitch-dy*.004*W3.cam.fov/66));down.x=e.clientX;down.y=e.clientY});
+  cv.addEventListener('pointerup',e=>{if(down&&down.spot){const {it,L}=down.spot,t=L.target.position;if(down.moved>=3){it.tx=+t.x.toFixed(3);it.ty=+t.y.toFixed(3);it.tz=+t.z.toFixed(3);save();toast('Spotlight aimed.')}else toast('Drag the spotlight and let go on what you want to light.');cv.style.cursor='';down=null;return}
+    if(down&&down.moved<6&&!down.tilt)pick(e);down=null});
   const zoom=(f,nx,ny)=>{const c=W3.cam,old=c.fov,nf=Math.max(10,Math.min(66,old*f));if(nf==old)return;const k=1-nf/old,vh=old*Math.PI/180;
     W3.yaw-=nx*Math.atan(Math.tan(vh/2)*c.aspect)*k;W3.pitch=Math.max(-1.1,Math.min(1.1,W3.pitch+ny*vh/2*k));c.fov=nf;c.updateProjectionMatrix();
     const z=$('#zoomNote');if(z){z.hidden=nf>65.5;z.textContent=`Zoom ${(66/nf).toFixed(1)}×. Scroll back to zoom out.`}};
