@@ -1512,7 +1512,8 @@ function buildWorld(){
       solids(rm,side).forEach(([a,b])=>{const p=at(rm,side,a),q=at(rm,side,b),len=b-a;
         if(rm.glass==side){const g=new THREE.Group(),fm=lam('#2b2c2e'),n=Math.max(1,Math.round(len/1.3));g.position.set((p.x+q.x)/2+p.nx*WO,0,(p.y+q.y)/2+p.ny*WO);if(p.nx)g.rotation.y=Math.PI/2;sc.add(g);
           const pane=new THREE.Mesh(new THREE.BoxGeometry(len,H-.55,.02),new THREE.MeshPhongMaterial({color:0xcfe3ea,transparent:true,opacity:.22,shininess:120,specular:0xffffff,depthWrite:false}));pane.position.y=.25+(H-.55)/2;pane.renderOrder=2;g.add(pane);
-          const bar=(w,h,x,y)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,WT),fm);o.position.set(x,y,0);g.add(o)};
+          const bar=(w,h,x,y)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,WT+.012),fm); // a little proud of the wall, so the frame never shares a face with the wall beside it
+          o.position.set(x,y,0);g.add(o)};
           bar(len+2*WX(rm),.25,0,.125);bar(len+2*WX(rm),.3,0,H-.15);bar(len,.06,0,H-.75);for(let k=0;k<=n;k++)bar(.06,H,-len/2+len*k/n,H/2);
           const ground=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry||side=='n'||side=='s'?len+4:6,6),lam('#7d7a74'));ground.rotation.x=-Math.PI/2;ground.position.set((p.x+q.x)/2-p.nx*3.1,-.01,(p.y+q.y)/2-p.ny*3.1);if(p.nx)ground.rotation.z=Math.PI/2;sc.add(ground);
           W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12]);return}
