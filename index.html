@@ -567,7 +567,7 @@ function bindProps(obj,isRoom){
   const fp=$('#fPhoto');if(fp)fp.onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const {blob}=await prepImage(f);aiApply(obj,blob)}catch(err){$('#aiMsg').textContent='Could not read that photo.'}};
 }
 let replaceTarget=null,texTarget=null,SAMPLE_FN=null;
-const WALLP=['plain','plaster','paper screens','wood panels','bamboo','stone','temple frame','studio plaster','clay plaster','pavilion posts'],FLOORP=['plain','wood','tatami','tatami mats','stone','stone tiles','gravel','concrete','earth','moss'],CEILP=['plain','wood beams','reed and bamboo','boards and rafters'];
+const WALLP=['plain','plaster','paper screens','wood panels','bamboo','stone','temple frame','studio plaster','clay plaster','pavilion posts','cave rock'],FLOORP=['plain','wood','tatami','tatami mats','stone','stone tiles','gravel','concrete','earth','moss'],CEILP=['plain','wood beams','reed and bamboo','boards and rafters'];
 const PRESETS=[
  {name:'White cube',wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',light:1.3,hgt:4.5},
  {name:'Dark gallery',wall:'#2f302c',wallPat:'plaster',floor:'#3b2d22',floorPat:'wood',ceil:'#141412',light:.9,hgt:4},
@@ -1001,24 +1001,24 @@ const TEMPLATES=[
  {name:'Buddhist cave shrine',desc:'A dim cave with an antechamber, a central pillar that visitors walk around, and niches in the walls and the pillar for sculpture.',
   title:'Untitled exhibition',intro:'',
   rooms:[
-   {k:'an',name:'Antechamber',x:0,y:8,w:8,h:3,entry:'s',wall:'#8a7458',wallPat:'stone',floor:'#6e5d48',floorPat:'earth',ceil:'#4c3f33',ceilPat:'plain',hgt:3.6,light:.55,theme:'Two guardian figures stand on each side of the door to the main chamber.'},
-   {k:'mc',name:'Main chamber',x:0,y:0,w:8,h:8,spots:true,wall:'#a08a6a',wallPat:'clay plaster',floor:'#6e5d48',floorPat:'earth',ceil:'#5a4a3a',ceilPat:'plain',hgt:5,light:.7,theme:'Walk around the central pillar, keeping it on your right, as pilgrims did.'},
-   {k:'pl',name:'Central pillar',part:true,x:3.12,y:3.12,w:1.76,h:1.76,hgt:5,wall:'#a08a6a',wallPat:'plain'}],
+   {k:'an',name:'Antechamber',x:0,y:8,w:8,h:3,entry:'s',wall:'#877e72',wallPat:'cave rock',floor:'#6e6559',floorPat:'earth',ceil:'#4a443d',ceilPat:'plain',hgt:3.6,light:.55,theme:'Two guardian figures stand on each side of the door to the main chamber.'},
+   {k:'mc',name:'Main chamber',x:0,y:0,w:8,h:8,spots:true,wall:'#9a8f80',wallPat:'cave rock',floor:'#6e6559',floorPat:'earth',ceil:'#4f4840',ceilPat:'plain',hgt:5,light:.7,theme:'Walk around the central pillar, keeping it on your right, as pilgrims did.'},
+   {k:'pl',name:'Central pillar',part:true,x:3.12,y:3.12,w:1.76,h:1.76,hgt:5,wall:'#9a8f80',wallPat:'cave rock'}],
   doors:[],
-  items:[['an','niche','n',1.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
-   ['an','niche','n',6.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
+  items:[['an','niche','n',1.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['an','niche','n',6.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
    ['an','text','w',1.5,{title:'Welcome',label:'Write your introduction here.',w:1.1,h:1,cy:1.6,bg:'#2e261f',ink:'#efe4cf',ink2:'#d9ccb4'}],
-   ['mc','niche','n',1.7,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#8a7458',bg:'#3f4f5a'}],
-   ['mc','niche','n',4,{title:'Main niche',w:1.6,h:2.4,cy:2.2,depth:.6,col:'#8a7458',bg:'#5b3b2e'}],
-   ['mc','niche','n',6.3,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#8a7458',bg:'#3f4f5a'}],
-   ['mc','niche','w',2.2,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
-   ['mc','niche','w',5.6,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
-   ['mc','niche','e',2.2,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
-   ['mc','niche','e',5.6,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#8a7458',bg:'#5b3b2e'}],
-   ['pl','niche','s',.88,{title:'Pillar niche (front)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#8a7458',bg:'#5b3b2e'}],
-   ['pl','niche','n',.88,{title:'Pillar niche (back)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#8a7458',bg:'#3f4f5a'}],
-   ['pl','niche','w',.88,{title:'Pillar niche (left)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#8a7458',bg:'#3f4f5a'}],
-   ['pl','niche','e',.88,{title:'Pillar niche (right)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#8a7458',bg:'#3f4f5a'}]]},
+   ['mc','niche','n',1.7,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#80776b',bg:'#86807a'}],
+   ['mc','niche','n',4,{title:'Main niche',w:1.6,h:2.4,cy:2.2,depth:.6,col:'#80776b',bg:'#7e6c62'}],
+   ['mc','niche','n',6.3,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#80776b',bg:'#86807a'}],
+   ['mc','niche','w',2.2,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['mc','niche','w',5.6,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['mc','niche','e',2.2,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['mc','niche','e',5.6,{title:'Niche',w:1.2,h:1.8,cy:1.9,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['pl','niche','s',.88,{title:'Pillar niche (front)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#80776b',bg:'#7e6c62'}],
+   ['pl','niche','n',.88,{title:'Pillar niche (back)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#80776b',bg:'#86807a'}],
+   ['pl','niche','w',.88,{title:'Pillar niche (left)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#80776b',bg:'#86807a'}],
+   ['pl','niche','e',.88,{title:'Pillar niche (right)',w:1.1,h:1.7,cy:1.9,depth:.4,col:'#80776b',bg:'#86807a'}]]},
  {name:'Temple hall',desc:'A tall hall with two rows of red columns that make side aisles, a raised platform at the back for the main image, and a paved forecourt.',
   title:'Untitled exhibition',intro:'',
   rooms:[
@@ -1245,7 +1245,7 @@ function shapedTex(it){const Wp=1000,Hp=Math.round(Wp*(it.h||it.w)/it.w),c=docum
   g.font=`700 58px ${FONT}`;g.fillStyle=it.ink||(dark?'#f3eee2':'#1d1b17');T.forEach(l=>{g.fillText(l,Wp/2,y);y+=70});if(T.length)y+=28;
   g.font=`400 36px ${FONT}`;g.fillStyle=it.ink2||(dark?'#d9d3c4':'#3a3731');Lb.forEach(l=>{g.fillText(l,Wp/2,y);y+=52});return c}
 function wrap(g,txt,x,y,maxW,lh){const words=txt.split(/(\s+)/);let line='';for(const w of words){const t=line+w;if(g.measureText(t).width>maxW&&line.trim()){g.fillText(line.trim(),x,y);y+=lh;line=w.trimStart()}else line=t}if(line.trim()){g.fillText(line.trim(),x,y);y+=lh}return y}
-const PC={},PSIZE={tatami:1.8,'paper screens':1.8,bamboo:1.5,'temple frame':5.2,'studio plaster':4.8,'stone tiles':2.4,'wood beams':2.4,'clay plaster':2.4,'pavilion posts':1.8,earth:2,moss:2.5,'tatami mats':1.8,'reed and bamboo':1.8,'boards and rafters':1.8},FULLH={'temple frame':1,'studio plaster':1,'clay plaster':1,'pavilion posts':1};
+const PC={},PSIZE={tatami:1.8,'paper screens':1.8,bamboo:1.5,'temple frame':5.2,'studio plaster':4.8,'stone tiles':2.4,'wood beams':2.4,'clay plaster':2.4,'pavilion posts':1.8,'cave rock':3.2,earth:2,moss:2.5,'tatami mats':1.8,'reed and bamboo':1.8,'boards and rafters':1.8},FULLH={'temple frame':1,'studio plaster':1,'clay plaster':1,'pavilion posts':1,'cave rock':1};
 function bigPat(pat,col){const c=document.createElement('canvas');const W=pat=='temple frame'?2048:1024,H=1024;c.width=W;c.height=H;const g=c.getContext('2d');let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);let r=n>>16&255,gg=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(r)},${f(gg)},${f(b)})`};
   const grain=(x,y,w,h,base,a)=>{g.fillStyle=base;g.fillRect(x,y,w,h);for(let i=0;i<w*h/300;i++){g.fillStyle=`rgba(0,0,0,${rnd()*a})`;g.fillRect(x+rnd()*w,y+rnd()*h,1+rnd()*2,6+rnd()*30)}};
@@ -1266,6 +1266,24 @@ function bigPat(pat,col){const c=document.createElement('canvas');const W=pat=='
     for(let i=0;i<1400;i++){const x=rnd()*W,y=rnd()*H*.9,a=rnd()*Math.PI,l=4+rnd()*12;g.strokeStyle=rnd()<.6?'rgba(235,205,140,.55)':'rgba(70,45,20,.35)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
     const yb=H*.91;g.fillStyle='#c4b89c';g.fillRect(0,yb,W,H-yb);g.fillStyle='rgba(0,0,0,.08)';for(let x=0;x<W;x+=W/4)g.fillRect(x,yb,2,H-yb);g.fillRect(0,yb,W,3);
     grain(0,0,W,H*.018,'#c9a36f',.15)}
+  if(pat=='cave rock'){ // carved limestone: mottled grey-brown stone, chisel pocks and strokes, bedding joints and cracks, soot near the top, mineral streaks, faded red pigment
+    const n=parseInt(col.slice(1),16),cr=n>>16&255,cg=n>>8&255,cb=n&255,id=g.createImageData(W,H),D=id.data;
+    const hs=(i,j,p)=>{i=((i%p)+p)%p;let h=(i*374761393+j*668265263+p*69069)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+    const vn=(x,y,p)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const a=hs(i,j,p),b=hs(i+1,j,p),c2=hs(i,j+1,p),d=hs(i+1,j+1,p);return a+(b-a)*u+(c2-a)*v+(a-b-c2+d)*u*v};
+    for(let y=0;y<H;y++){const ty=y/H,soot=Math.pow(Math.max(0,1-ty/.45),1.6);for(let x=0;x<W;x++){const tx=x/W;
+      const f=vn(tx*4,ty*4,4)*.5+vn(tx*9,ty*9,9)*.3+vn(tx*24,ty*24,24)*.2,p=vn(tx*90,ty*90,90),q=vn(tx*260,ty*260,260);
+      let k=.72+f*.5+(vn(tx*2,ty*2,2)-.5)*.2+(p-.5)*.1+(q-.5)*.05;if(p<.18)k-=.22*(.18-p)/.18;
+      const s2=soot*(.55+vn(tx*6,ty*6,6)*.6);k*=1-Math.min(.72,s2*.75);const o=(y*W+x)*4;
+      D[o]=Math.min(255,cr*k);D[o+1]=Math.min(255,cg*k);D[o+2]=Math.min(255,cb*k*(1+s2*.06));D[o+3]=255}}
+    g.putImageData(id,0,0);
+    const wrapX=fn=>{for(const dx of [-W,0,W]){g.save();g.translate(dx,0);fn();g.restore()}};
+    for(let c=0;c<40;c++){const cx=rnd()*W,cy=H*.1+rnd()*H*.85,a=-1.2+rnd()*.9;for(let i=0;i<30;i++){const x=cx+(rnd()-.5)*90,y=cy+(rnd()-.5)*70,l=6+rnd()*12;wrapX(()=>{g.strokeStyle=`rgba(0,0,0,${.04+rnd()*.06})`;g.lineWidth=1+rnd()*1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();g.strokeStyle='rgba(255,250,235,.07)';g.beginPath();g.moveTo(x+1.5,y+1.5);g.lineTo(x+1.5+Math.cos(a)*l,y+1.5+Math.sin(a)*l);g.stroke()})}}
+    const crack=(x,y,dx,dy,len,w)=>{const pts=[[x,y]];for(let i=0;i<len;i++){x+=dx*14+(rnd()-.5)*10;y+=dy*14+(rnd()-.5)*10;pts.push([x,y])}wrapX(()=>{g.lineJoin='round';g.strokeStyle='rgba(255,245,225,.08)';g.lineWidth=w+2;g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]+1.5,p[1]+2));g.stroke();g.strokeStyle='rgba(20,15,10,.38)';g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.stroke()})};
+    for(const yy of [H*.34,H*.62,H*.86])crack(0,yy+(rnd()-.5)*40,1,(rnd()-.5)*.15,Math.ceil(W/14)+2,1.8+rnd()*1.2);
+    for(let i=0;i<4;i++)crack(rnd()*W,H*(.3+rnd()*.5),(rnd()-.5)*.4,1,8+rnd()*14,1.2+rnd());
+    g.filter='blur(4px)';for(let i=0;i<9;i++){const x=rnd()*W,y0=H*(.05+rnd()*.5),L=H*(.1+rnd()*.3),w=12+rnd()*30;const gr=g.createLinearGradient(0,y0,0,y0+L);gr.addColorStop(0,`rgba(225,222,212,${.12+rnd()*.14})`);gr.addColorStop(1,'rgba(235,232,222,0)');wrapX(()=>{g.fillStyle=gr;g.beginPath();g.moveTo(x-w/2,y0);g.quadraticCurveTo(x+(rnd()-.5)*10,y0+L*.6,x,y0+L);g.quadraticCurveTo(x+(rnd()-.5)*10,y0+L*.6,x+w/2,y0);g.fill()})}
+    for(let i=0;i<2;i++){const x=rnd()*W,y=H*(.4+rnd()*.35),r=30+rnd()*60;wrapX(()=>{for(let j=0;j<40;j++){g.fillStyle=`rgba(150,45,30,${.02+rnd()*.035})`;g.beginPath();g.arc(x+(rnd()-.5)*r*1.6,y+(rnd()-.5)*r,4+rnd()*r*.35,0,7);g.fill()}})}g.filter='none';
+    const gr=g.createLinearGradient(0,H*.88,0,H);gr.addColorStop(0,'rgba(60,45,30,0)');gr.addColorStop(1,'rgba(60,45,30,.35)');g.fillStyle=gr;g.fillRect(0,H*.88,W,H*.12)}
   if(pat=='pavilion posts'){ // dark plaster panels between light cypress posts, a beam near the top and a stone skirting
     g.fillStyle=col;g.fillRect(0,0,W,H);for(let i=0;i<6000;i++){g.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*.04})`;g.fillRect(rnd()*W,rnd()*H,2+rnd()*5,2+rnd()*5)}
     const wd='#d6b285';grain(0,0,W,H*.05,wd,.12);grain(0,H*.17,W,H*.035,wd,.12);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,H*.205,W,4);
@@ -1463,7 +1481,7 @@ function buildWorld(){
   const lam=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
   const TL=new THREE.TextureLoader();
   S.rooms.forEach(rm=>{const H=rm.hgt||4,cx=rm.x+rm.w/2,cz=rm.y+rm.h/2;
-    if(rm.part){const e=.12,bw=rm.w+2*e,bd=rm.h+2*e,hs=hostOf(rm),mt=new (PHONG||hs&&hs.spots?THREE.MeshPhongMaterial:THREE.MeshLambertMaterial)({color:new THREE.Color(rm.wall||'#f2f0eb').convertSRGBToLinear().multiplyScalar(hs&&hs.spots?.24:1)});
+    if(rm.part){const e=.12,bw=rm.w+2*e,bd=rm.h+2*e,hs=hostOf(rm),mt=rm.wallPat&&rm.wallPat!='plain'?surfMat({...rm,spots:hs&&hs.spots},'wall',Math.max(bw,bd),H):new (PHONG||hs&&hs.spots?THREE.MeshPhongMaterial:THREE.MeshLambertMaterial)({color:new THREE.Color(rm.wall||'#f2f0eb').convertSRGBToLinear().multiplyScalar(hs&&hs.spots?.24:1)});
       const m=new THREE.Mesh(new THREE.BoxGeometry(bw,H,bd),mt);m.position.set(cx,H/2,cz);sc.add(m);
       const x0=rm.x-e,x1=rm.x+rm.w+e,z0=rm.y-e,z1=rm.y+rm.h+e;W3.segs.push([x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]);return}
     const f=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'floor',rm.w,rm.h));f.rotation.x=-Math.PI/2;f.position.set(cx,0,cz);sc.add(f);
@@ -1559,6 +1577,7 @@ function buildWorld(){
       const r0=Math.min(w/2,hh*.45),sh=new THREE.Shape();sh.moveTo(-w/2-fr,-hh/2-fr);sh.lineTo(w/2+fr,-hh/2-fr);sh.lineTo(w/2+fr,hh/2+fr);sh.lineTo(-w/2-fr,hh/2+fr);sh.closePath();
       const ho=new THREE.Path();ho.moveTo(-w/2,-hh/2);ho.lineTo(w/2,-hh/2);ho.lineTo(w/2,hh/2-r0);ho.absarc(0,hh/2-r0,r0,0,Math.PI,false);ho.lineTo(-w/2,-hh/2);sh.holes.push(ho);
       const ge=new THREE.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:false,curveSegments:32}),fm=new THREE.MeshPhongMaterial({color:new THREE.Color(it.col||'#8a7458').convertSRGBToLinear().multiplyScalar(dim),shininess:4}),im=new THREE.MeshPhongMaterial({color:new THREE.Color(it.bg||'#4a3428').convertSRGBToLinear().multiplyScalar(dim),shininess:4});
+      const npat=it.pat||(rr&&rr.wallPat=='cave rock'?'cave rock':'');if(npat&&FULLH[npat]){const cv=patCanvas(npat,it.col||'#8a7458'),tx=(rw,rh)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rw,rh);t.offset.set(it.t*.37%1,.3);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t},sz=PSIZE[npat]||3;fm.map=tx(1/sz,1/5);fm.color.setScalar(dim*.62);im.map=tx((w+.02)/sz,(hh+.02)/5);im.color.multiplyScalar(1.7)}
       const fmesh=new THREE.Mesh(ge,[fm,im]);fmesh.position.z=.12;g.add(fmesh);
       const back=new THREE.Mesh(new THREE.PlaneGeometry(w+.02,hh+.02),im);back.position.z=.125;g.add(back);
       const L=new THREE.PointLight(0xffe2b8,.9,2.6,1.5);L.position.set(0,hh/2-r0*.6,.12+dp*.75);g.add(L);
