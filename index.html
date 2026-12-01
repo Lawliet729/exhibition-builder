@@ -1470,7 +1470,7 @@ function buildWorld(){
     bindWalk();requestAnimationFrame(loop)}
   (W3.videos||[]).forEach(v=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}});W3.videos=[];
   PHONG=S.items.some(i=>i.type=='spot');W3.spots=[];W3.fish=[];
-  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0d0c);sc.fog=new THREE.Fog(0x0d0d0c,18,60);W3.sc=sc;W3.picks=[];W3.segs=[];W3.pondSegs=[];W3.clear=[];W3.pondRocks=[];
+  const sc=new THREE.Scene();sc.background=new THREE.Color(0x0d0d0c);sc.fog=new THREE.Fog(0x0d0d0c,18,60);W3.sc=sc;W3.picks=[];W3.segs=[];W3.pondSegs=[];W3.clear=[];W3.pondRocks=[];W3.waters=[];W3.bridges=[];
   sc.add(new THREE.HemisphereLight(0xfff6e8,0x3a3226,1.05));const sun=new THREE.DirectionalLight(0xffffff,.35);sun.position.set(10,20,8);sc.add(sun);
   const lam=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});
   const TL=new THREE.TextureLoader();
@@ -1564,6 +1564,7 @@ function buildWorld(){
       pk.userData.item=it;W3.picks.push(pk);
       const [cs,sn]=[Math.cos((it.rot||0)*Math.PI/180),Math.sin((it.rot||0)*Math.PI/180)],hw=w/2+.15,hd=d/2+.15,cn=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a,b])=>[p.x+a*cs-b*sn,p.y+a*sn+b*cs]);
       if(g.userData.segs){const tw=(a,b)=>[p.x+a*cs-b*sn,p.y+a*sn+b*cs];g.userData.segs.forEach(s=>{const A=tw(s[0],s[1]),B=tw(s[2],s[3]);(g.userData.pond?W3.pondSegs:W3.segs).push([A[0],A[1],B[0],B[1]])});
+        if(g.userData.pond)W3.waters.push(g.userData.segs.map(s=>tw(s[0],s[1])));if(sty=='bridge')W3.bridges.push({room:it.room,pts:bridgePts(it).map(q=>tw(q[0],q[1]))});
         if(g.userData.clear)W3.clear.push({pl:g.userData.clear.pl.map(q=>tw(q[0],q[1])),r:g.userData.clear.r});return}
       for(let k=0;k<4;k++){const A=cn[k],B=cn[(k+1)%4];W3.segs.push([A[0],A[1],B[0],B[1]])}return}
     if(it.type=='niche'){const rr=hostOf(R(it.room)),dim=rr&&rr.spots?.6:1,w=it.w||1.2,hh=it.h||1.7,cy=it.cy||1.85,dp=it.depth??.45,fr=.16,g=new THREE.Group();g.position.set(p.x,cy,p.y);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
@@ -1630,6 +1631,10 @@ function goTo(r,outside){const c=W3.cam;c.fov=66;c.updateProjectionMatrix();{con
   const cnt={};S.items.forEach(i=>{if(i.room==r.id&&i.mount=='wall')cnt[i.side]=(cnt[i.side]||0)+1});const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   if(best){const p=at(r,best,0),d=(best=='n'||best=='s'?r.h:r.w)*.22;yaw=Math.atan2(p.nx,p.ny);x+=p.nx*d;z+=p.ny*d}
   if(outside&&r.entry){const p=at(r,r.entry,sideLen(r,r.entry)/2);x=p.x+p.nx*1.5;z=p.y+p.ny*1.5;yaw=Math.atan2(p.nx,p.ny)+Math.PI}
+  else{const inW=(px,pz)=>(W3.waters||[]).some(pl=>{let c=false;for(let i=0,j=pl.length-1;i<pl.length;j=i++){const [xi,zi]=pl[i],[xj,zj]=pl[j];if((zi>pz)!=(zj>pz)&&px<(xj-xi)*(pz-zi)/(zj-zi)+xi)c=!c}return c});
+    const br=(W3.bridges||[]).find(b=>b.room==r.id);
+    if(br){const [a,b]=br.pts;x=a[0];z=a[1];yaw=Math.atan2(a[0]-b[0],a[1]-b[1])}
+    else if(inW(x,z)){let bd=1e9,bx=x,bz=z;for(let i=1;i<20;i++)for(let j=1;j<20;j++){const px=r.x+r.w*i/20,pz=r.y+r.h*j/20;if(inW(px,pz))continue;const d=Math.hypot(px-x,pz-z);if(d<bd){bd=d;bx=px;bz=pz}}yaw=Math.atan2(bx-x,bz-z);x=bx;z=bz}}
   W3.yaw=yaw;W3.pitch=0;c.position.set(x,1.6,z)}
 function bindWalk(){
   const cv=$('#cv');let down=null;
