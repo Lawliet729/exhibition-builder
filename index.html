@@ -630,7 +630,7 @@ async function loadDefault(empty){
   catch(e){toast('The sample could not be loaded.')}
   setCloud('Saved in this browser only.')}
 function chooseSample(){if(mode!='design')setMode('design');
-  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">The complete sample exhibition</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
+  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">From Kiln Light to Ocean Blue</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
   $('#smC').onclick=()=>loadDefault();$('#smX').onclick=()=>drawProps();
 }
 $('#bSample').onclick=chooseSample;
