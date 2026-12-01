@@ -1,4 +1,25 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Artopia: Build a virtual exhibition</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){var h=location.hash;if(h.indexOf('access_token=')<0)return;var q=new URLSearchParams(h.slice(1)),t=q.get('access_token'),e=+q.get('expires_in')||2592000;window.__skfbcb=1;try{localStorage.setItem('skfb_token',JSON.stringify({t:t,exp:Date.now()+e*1000-60000}))}catch(x){}try{if(window.opener&&window.opener!==window){window.opener.postMessage({skfbToken:t,exp:e},location.origin);window.close();return}}catch(x){}location.replace(location.pathname)})()</script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Artopia: Build a virtual exhibition</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* ---------- home screen ---------- */
+#home{position:fixed;inset:0;z-index:50;background:#e4e0d6;color:#2a2824;display:flex;overflow:hidden}
+#home[hidden]{display:none}
+#home .art{position:absolute;top:0;right:0;bottom:0;width:min(62vw,calc(100vh*.776));background:url(img/home.jpg) center/cover no-repeat}
+#home .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4e0d6 0%,rgba(228,224,214,.55) 22%,rgba(228,224,214,0) 45%)}
+#home .copy{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:48px clamp(24px,7vw,110px);max-width:560px}
+#home .hname{font-family:Montserrat,"Noto Sans",sans-serif;font-weight:500;font-size:clamp(44px,6.4vw,78px);letter-spacing:.08em;line-height:1;color:#211f22}
+#home .hname b{font-weight:500}
+#home .htag{font-family:Montserrat,"Noto Sans",sans-serif;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#3a3739;margin-top:-8px}
+#home .hby{font-size:14px;color:#5e5a52}
+#home p.lead{font-size:17px;line-height:1.55;color:#3b3833;margin:0;max-width:30em}
+#home .hbtns{display:flex;flex-direction:column;gap:10px;max-width:340px}
+#home .hbtns button{font:inherit;font-size:16px;text-align:left;padding:12px 16px;border-radius:8px;border:1px solid #b9b2a3;background:rgba(255,253,248,.72);color:#2a2824;cursor:pointer;min-height:48px}
+#home .hbtns button:hover{background:#fffdf8}
+#home .hbtns button.primary{background:#851013;border-color:#851013;color:#fff}
+#home .hbtns button.primary:hover{background:#6e0d10}
+#home .hbtns small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+#home .credit{position:absolute;right:14px;bottom:10px;z-index:1;font-size:12px;color:#5e5a52;background:rgba(228,224,214,.8);padding:3px 8px;border-radius:4px}
+@media (max-width:760px){#home .art{width:100%;opacity:.35}#home .art::after{display:none}#home .copy{max-width:none;padding:32px 20px}}
+.brand{cursor:pointer}
+</style><script>(function(){var h=location.hash;if(h.indexOf('access_token=')<0)return;var q=new URLSearchParams(h.slice(1)),t=q.get('access_token'),e=+q.get('expires_in')||2592000;window.__skfbcb=1;try{localStorage.setItem('skfb_token',JSON.stringify({t:t,exp:Date.now()+e*1000-60000}))}catch(x){}try{if(window.opener&&window.opener!==window){window.opener.postMessage({skfbToken:t,exp:e},location.origin);window.close();return}}catch(x){}location.replace(location.pathname)})()</script></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -85,6 +106,22 @@ input[type=color]{height:38px;padding:2px!important}
 </style>
 
 <div class="app">
+<div id="home" hidden role="dialog" aria-label="Artopia">
+  <div class="art" aria-hidden="true"></div>
+  <div class="copy">
+    <div><div class="hname"><b style="color:#851013">A</b><b style="color:#26688f">R</b><b style="color:#b28c36">T</b>OPIA</div></div>
+    <div class="htag">Build a virtual exhibition</div>
+    <p class="lead">Design the rooms, hang the works, write the labels, then walk through your exhibition.</p>
+    <div class="hbtns">
+      <button class="primary" id="hContinue">Continue my exhibition<small id="hContTitle"></small></button>
+      <button id="hNew">Start a new exhibition<small>Choose an empty grid or a gallery template</small></button>
+      <button id="hSample">See the sample exhibition<small>From Kiln Light to Ocean Blue</small></button>
+      <button id="hOpen">Open a saved file</button>
+    </div>
+    <div class="hby">Designed by Yutong Li</div>
+  </div>
+  <div class="credit" id="hCredit"></div>
+</div>
 <header>
   <div class="brand"><span class="name"><b style="color:#851013">A</b><b style="color:#26688f">R</b><b style="color:#b28c36">T</b>OPIA</span><small class="tag">Build a virtual exhibition</small><small class="credit">Designed by Yutong Li</small></div>
   <input id="exTitle" aria-label="Exhibition title" value="">
@@ -1424,15 +1461,27 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   (W3.videos||[]).forEach(v=>{if(!v.muted&&v._pos){const d=c.position.distanceTo(v._pos);v.volume=Math.max(0,Math.min(1,1-(d-2.5)/9))}});
   W3.r.render(W3.sc,c)}
 
+/* ---------- home screen ---------- */
+const HOME_CREDIT=''; // caption for the background painting, for example: Artist, Title, date. Album leaf; ink and colour on paper.
+function showHome(){const h=$('#home'),has=S&&S.rooms&&S.rooms.length;$('#hContinue').hidden=!has;$('#hContTitle').textContent=has?(S.title||'Untitled exhibition'):'';$('#hCredit').textContent=HOME_CREDIT;$('#hCredit').hidden=!HOME_CREDIT;h.hidden=false;(has?$('#hContinue'):$('#hNew')).focus()}
+const hideHome=()=>{$('#home').hidden=true;if(mode=='design')drawPlan()};
+$('#hContinue').onclick=hideHome;
+$('#hNew').onclick=()=>{hideHome();chooseNew()};
+$('#hSample').onclick=()=>{hideHome();chooseSample()};
+$('#hOpen').onclick=()=>{hideHome();$('#bImport').click()};
+document.querySelector('header .brand').onclick=showHome;
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#home').hidden)hideHome()});
+showHome();
 /* ---------- start ---------- */
 (async()=>{await DB.open();const raw=await DB.get('state');
   if(raw){try{S=JSON.parse(raw)}catch(e){S=null}}
   if(S){const ids=[...S.items.map(i=>i.asset),...S.rooms.flatMap(r=>[r.wallImg,r.floorImg,r.ceilImg])].filter(Boolean);for(const a of ids){const b=await DB.get('asset:'+a);if(b)URLS[a]=URL.createObjectURL(b)}refresh()}
-  else{S={title:'',intro:'',rooms:[],items:[]};refresh();await loadDefault()}
+  else{S={title:'',intro:'',rooms:[],items:[]};refresh()} // the sample now loads only when someone asks for it on the home screen, which saves download credit
   new ResizeObserver(()=>{if(mode=='design'&&!drag)drawPlan()}).observe(svg);
   try{SAMPLE_FN=await window.claude?.use?.('sample')}catch(e){SAMPLE_FN=null}
   if(SAMPLE_FN&&sel&&sel.kind=='room')drawProps();
   cloudStart();
+  if(!$('#home').hidden)showHome();
 })();
 }
 </script>
