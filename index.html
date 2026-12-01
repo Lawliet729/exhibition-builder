@@ -636,6 +636,10 @@ function chooseSample(){if(mode!='design')setMode('design');
 $('#bSample').onclick=chooseSample;
 /* ---------- gallery templates: connected rooms with their own walls, fittings and layout ---------- */
 const TEMPLATES=[
+ {name:'Three rooms',desc:'Three white rooms in a row. Visitors walk from the first room to the last.',title:'Untitled exhibition',intro:'',
+  rooms:[{k:'a',name:'Room 1',x:0,y:0,w:8,h:8,entry:'w',wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''},{k:'b',name:'Room 2',x:8,y:-1,w:10,h:10,wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''},{k:'c',name:'Room 3',x:18,y:0,w:8,h:8,wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''}],doors:[],items:[]},
+ {name:'Four rooms',desc:'Four white rooms around a square. Visitors walk in a loop and come back to the first room.',title:'Untitled exhibition',intro:'',
+  rooms:[{k:'a',name:'Room 1',x:0,y:0,w:8,h:7,entry:'w',wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''},{k:'b',name:'Room 2',x:8,y:0,w:8,h:7,wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''},{k:'c',name:'Room 3',x:8,y:7,w:8,h:7,wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''},{k:'d',name:'Room 4',x:0,y:7,w:8,h:7,wall:'#f3f1ec',wallPat:'plain',floor:'#b8b2a7',floorPat:'concrete',ceil:'#f3f1ec',ceilPat:'plain',hgt:4,light:1.1,theme:''}],doors:[],items:[]},
  {name:'Tea house',desc:'A garden path, a waiting pavilion that opens onto the garden, and a tea room with an alcove for one hanging scroll.',
   title:'Untitled exhibition',intro:'',
   rooms:[
