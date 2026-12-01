@@ -161,6 +161,7 @@ input[type=color]{height:38px;padding:2px!important}
       <div class="stackb">
         <button class="btn" id="aTxt" title="Add wall text or colour panel">Wall text or panel</button>
         <button class="btn" id="aCase" title="Add wall case for 3D models">Wall case</button>
+        <button class="btn" id="aCurio" title="Add a curio cabinet (duobaoge) for small objects">Curio cabinet</button>
         <button class="btn" id="aVit" title="Add display case">Display case</button>
         <button class="btn" id="aTcase" title="Add table case (for scrolls and books)">Table case</button>
         <button class="btn" id="aTable" title="Add table">Table</button>
@@ -304,7 +305,10 @@ function at(r,side,t){ // point on wall + inward normal (outward on a freestandi
 }
 const hostOf=r=>r&&r.part?S.rooms.find(o=>!o.part&&r.x+r.w/2>=o.x&&r.x+r.w/2<=o.x+o.w&&r.y+r.h/2>=o.y&&r.y+r.h/2<=o.y+o.h)||r:r;
 const caseOf=it=>it.type=='model'&&it.incase?S.items.find(c=>c.id==it.incase&&c.type=='case'):null;
-function slotPos(c,k){const r=R(c.room);if(!r)return null;const n=c.n||3,W=c.w,t=Math.min(c.t,sideLen(r,c.side))-W/2+(k+.5)*W/n,p=at(r,c.side,t),d=.12+(c.depth||.6)*.5;return{x:p.x+p.nx*d,y:p.y+p.ny*d,nx:p.nx,ny:p.ny}}
+const CURIO={shelves:[[0,.46,.2],[.54,1,.28],[.28,.74,.43],[0,.28,.56],[.74,1,.56],[.18,.6,.71],[.6,1,.79],[0,.18,.83]],posts:[[.46,0,.2],[.54,0,.28],[.28,.43,.56],[.74,.43,.56],[.18,.71,.83],[.6,.71,.79]],
+  slots:[[.23,.2],[.77,.28],[.51,.43],[.14,.56],[.87,.56],[.39,.71],[.8,.79],[.09,.83],[.77,0]]};
+function curioSlot(c,k){const s=CURIO.slots[Math.min(k,CURIO.slots.length-1)],Sh=c.shelf||.8,CH=Math.max(Sh+.6,c.ch||2.3);return{u:s[0],y:Sh+s[1]*(CH-Sh)+.02}}
+function slotPos(c,k){const r=R(c.room);if(!r)return null;const n=c.n||3,W=c.w,t=Math.min(c.t,sideLen(r,c.side))-W/2+(c.style=='curio'?curioSlot(c,k).u*W:(k+.5)*W/n),p=at(r,c.side,t),d=.12+(c.depth||.6)*.5;return{x:p.x+p.nx*d,y:p.y+p.ny*d,nx:p.nx,ny:p.ny}}
 const rotP=(x,y,deg)=>{const a=(deg||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
 function holdFrame(h){if(h.type=='vitrine'){const p=itemPos(h);return p&&{x:p.x,y:p.y,rot:h.rot||0,w:h.w,d:h.d,base:(h.hgt??.82)+(h.style=='table'||h.style=='platform'?0:.03)}}
   if(h.type=='niche'){const r=R(h.room);if(!r)return null;const q=at(r,h.side,Math.min(h.t,sideLen(r,h.side))),dp=h.depth??.45,o=.12+dp/2;return{x:q.x+q.nx*o,y:q.y+q.ny*o,rot:h.side=='n'||h.side=='s'?0:90,w:h.w,d:dp,base:(h.cy??1.85)-(h.h??1.7)/2}}return null}
@@ -510,7 +514,10 @@ function drawProps(){
     if(it.type=='video'&&URLS[it.asset])h+=`<video class="thumb vid" src="${URLS[it.asset]}" muted controls playsinline></video>`;
     if(it.type=='image'&&URLS[it.asset])h+=`<img class="thumb" src="${URLS[it.asset]}" alt="">`;
     if(it.type=='model')h+=`<p class="hint" style="margin:0 0 10px">${it.asset&&URLS[it.asset]?'Model file: '+esc(it.file||'model.glb'):'No model file yet. A grey stand-in shows in the walk-through.'}</p>`;
-    if(it.type=='case'){const inC=S.items.filter(m=>m.incase==it.id);
+    if(it.type=='case'&&it.style=='curio'){const inC=S.items.filter(m=>m.incase==it.id);
+      h+=fld('title','Name (for your reference)',it.title)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="0.8" max="3" step="0.1"')}${fld('depth','Depth (m)',it.depth||.4,'number','min="0.25" step="0.05"')}</div><div class="row2">${fld('shelf','Height of the stand (m)',it.shelf||.8,'number','min="0" step="0.05"')}${fld('ch','Top of cabinet (m)',it.ch||2.3,'number','min="1.2" step="0.1"')}</div><div class="row2">${fld('col','Wood colour',it.col||'#4a2418','color')}${fld('bg','Back colour',it.bg||'#151313','color')}</div>
+      <p class="hint" style="margin:0 0 10px">The cabinet has ${CURIO.slots.length} spots on shelves at different heights. ${inC.length?'In this cabinet: '+inC.map(m=>esc(m.title||'Untitled')+' (spot '+((m.slot||0)+1)+')').join(', ')+'.':'It is empty.'} To fill a spot, keep the cabinet selected and click “Upload 3D model”, or choose this cabinet in a model’s settings. Small objects fit best.</p>`}
+    else if(it.type=='case'){const inC=S.items.filter(m=>m.incase==it.id);
       h+=fld('title','Case name (for your reference)',it.title)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="1" step="0.1"')}${fld('n','Number of spots (1 to 5)',it.n||3,'number','min="1" max="5" step="1"')}</div><div class="row2">${fld('shelf','Shelf height (m)',it.shelf||.9,'number','min="0.3" step="0.05"')}${fld('ch','Top of case (m)',it.ch||2.4,'number','min="1.2" step="0.1"')}</div><div class="row2">${fld('depth','Depth (m)',it.depth||.6,'number','min="0.3" step="0.05"')}${fld('bg','Inside colour',it.bg||'#ece7dc','color')}</div>
       <p class="hint" style="margin:0 0 10px">${inC.length?'In this case: '+inC.map(m=>esc(m.title||'Untitled')+' (spot '+((m.slot||0)+1)+')').join(', ')+'.':'The case is empty.'} To fill a spot, keep the case selected and click “Upload 3D model”, or choose this case in a model’s settings.</p>`}
     else if(it.type=='text'){h+=fld('title','Heading',it.title)+area('label','Text',it.label)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="0.4" step="0.1"')}${fld('h','Height (m)',it.h||+(it.w*.75).toFixed(2),'number','min="0.3" step="0.1"')}</div><div class="row2">${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}${fld('bg','Background colour',it.bg||'#1d1c19','color')}</div><div class="row2">${fld('ink','Heading colour',it.ink||(lum(it.bg||'#1d1c19')<.55?'#f3eee2':'#1d1b17'),'color')}${fld('ink2','Text colour',it.ink2||(lum(it.bg||'#1d1c19')<.55?'#d9d3c4':'#3a3731'),'color')}</div><div class="row2"><label class="f">Frame shape<select data-k="shape">${[['','Rectangle'],['octagon','Octagonal garden window'],['round','Round window']].map(([v,l])=>`<option value="${v}" ${(it.shape||'')==v?'selected':''}>${l}</option>`).join('')}</select></label>${fld('rim','Window frame colour',it.rim||'#55524d','color')}</div><p class="hint" style="margin:-4px 0 10px">Leave the heading and text empty to make a plain colour panel.</p>`}
@@ -629,6 +636,7 @@ $('#aNiche').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'niche',tit
 $('#aSpot').onclick=()=>{const r=targetRoom();if(!r)return;if(r.part){toast('Select a room, not a freestanding wall.');return}const k=S.items.filter(i=>i.room==r.id&&i.type=='spot').length*.7;
   addItem({type:'spot',mount:'floor',room:r.id,fx:+Math.min(r.w-.5,r.w/2+k).toFixed(2),fy:+Math.min(r.h-.5,r.h/2).toFixed(2),rot:0,title:'Spotlight',light:'#fff1dc',power:2.5,beam:24,col:'#1e1e1e'});
   toast('Drag it in the plan to place it. In Walk through, drag the light to aim it.')};$('#aPod').onclick=()=>addFurn('podium');
+$('#aCurio').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'case',style:'curio',title:'Curio cabinet',w:1.3,n:CURIO.slots.length,shelf:.8,ch:2.3,depth:.4,col:'#4a2418',bg:'#151313'})};
 $('#aCase').onclick=()=>{const r=targetRoom();if(r)wallItem(r,{type:'case',title:'Wall case',w:4.2,n:3,shelf:.9,ch:2.4,depth:.6,bg:'#ece7dc'})};
 $('#aVid').onclick=()=>{replaceTarget=null;texTarget=null;if(targetRoom())$('#fVid').click()};
 function videoAspect(url){return new Promise(res=>{const v=document.createElement('video');v.muted=true;v.preload='metadata';v.onloadedmetadata=()=>res(v.videoWidth/v.videoHeight||16/9);v.onerror=()=>res(16/9);v.src=url})}
@@ -857,7 +865,7 @@ const TEMPLATES=[
    ['r5','podium',null,null,{mount:'floor',fx:.6,fy:1.02,rot:90,title:'Guest book',w:.6,d:.45,hgt:1.05,col:'#7a2f27',label:'Guest book'}],
    ['en','text','n',4.5,{title:'Welcome',label:'Write your introduction here. Follow the rooms from 1 to 5. The exit is beside the entrance.',w:1.4,h:1.05,cy:1.6,bg:'#1d1c19'}]]},
 
- {name:'Scholar’s studio',desc:'A quiet studio with a painting table, a table case for handscrolls and shelves for objects. A moon gate opens onto a small walled garden.',
+ {name:'Scholar’s studio',desc:'A quiet studio with a painting table, a table case for handscrolls and a curio cabinet for small objects. A moon gate opens onto a small walled garden.',
   title:'Untitled exhibition',intro:'',
   rooms:[
    {k:'st',name:'Studio',x:0,y:0,w:7,h:5,entry:'e',wall:'#eee6d4',wallPat:'plaster',floor:'#5b3a26',floorPat:'wood',ceil:'#5a3d28',ceilPat:'wood beams',hgt:3.4,light:.85,theme:'A scholar’s studio. Brushes, inkstones and paintings were used and enjoyed here, not only displayed.'},
@@ -865,7 +873,7 @@ const TEMPLATES=[
   doors:[['st','ga','moon']],
   items:[['st','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:2.35,style:'table',title:'Painting table',w:2.4,d:.9,hgt:.8,col:'#4a2e1e'}],
    ['st','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:.49,against:1,style:'tablecase',title:'Handscroll case',w:3.2,d:.7,hgt:.8,gh:.3,col:'#3b2a1e'}],
-   ['st','case','w',2.5,{title:'Shelves for objects',w:2.4,n:4,shelf:.8,ch:2.3,depth:.45,bg:'#5a3a26'}],
+   ['st','case','w',2.5,{style:'curio',title:'Curio cabinet',w:1.5,n:9,shelf:.8,ch:2.3,depth:.4,col:'#4a2418',bg:'#151313'}],
    ['st','text','n',6.2,{title:'Welcome',label:'Write your introduction here.',w:.9,h:1.1,cy:1.7,bg:'#efe6d2',ink:'#3a2a1c',ink2:'#4a3b2c'}],
    ['ga','text','s',3.5,{shape:'octagon',w:1.3,h:1.3,cy:1.6,bg:'#7d9466',rim:'#5f5a52'}],
    ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:3,style:'rock',title:'Scholar’s rock',w:.8,d:.6,hgt:1.5,col:'#7f8082'}]]},
@@ -886,7 +894,7 @@ const TEMPLATES=[
    ['hl','vitrine',null,null,{mount:'floor',rot:0,fx:2.1,fy:.49,against:1,style:'tablecase',title:'Table case',w:2.8,d:.7,hgt:.8,gh:.3,col:'#3b2a1e'}],
    ['hl','vitrine',null,null,{mount:'floor',rot:0,fx:9.9,fy:.49,against:1,style:'tablecase',title:'Table case',w:2.8,d:.7,hgt:.8,gh:.3,col:'#3b2a1e'}],
    ['st','vitrine',null,null,{mount:'floor',rot:0,fx:3,fy:5,style:'table',title:'Painting table',w:2.2,d:.9,hgt:.8,col:'#4a2e1e'}],
-   ['st','case','e',2,{title:'Shelves for objects',w:2.4,n:4,shelf:.8,ch:2.3,depth:.45,bg:'#5a3a26'}],
+   ['st','case','e',2.2,{style:'curio',title:'Curio cabinet',w:1.4,n:9,shelf:.8,ch:2.3,depth:.4,col:'#4a2418',bg:'#151313'}],
    ['lb','case','w',1.8,{title:'Bookshelves',w:2.4,n:4,shelf:.8,ch:2.3,depth:.45,bg:'#4a2e1e'}],
    ['lb','case','w',5.2,{title:'Bookshelves',w:2.4,n:4,shelf:.8,ch:2.3,depth:.45,bg:'#4a2e1e'}],
    ['lb','vitrine',null,null,{mount:'floor',rot:0,fx:3.3,fy:5.2,style:'tablecase',title:'Album case',w:1.8,d:.8,hgt:.8,gh:.3,col:'#3b2a1e'}],
@@ -1397,7 +1405,22 @@ function buildWorld(){
   const frameM=lam('#141412');
   const spotAt=(x,y,z,tx,ty,tz,r)=>{const d=Math.hypot(x-tx,y-ty,z-tz),L=new THREE.SpotLight(0xfff1dc,3.2,d+4,Math.min(1,Math.atan(r/d)*1.25),.55,1.2);L.position.set(x,y,z);L.target.position.set(tx,ty,tz);sc.add(L);sc.add(L.target)};
   const glassM=()=>new THREE.MeshPhongMaterial({color:0xe8f2f4,transparent:true,opacity:.1,shininess:120,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide});
-  const buildCase=(c,p)=>{const r=R(c.room),W=c.w,D=c.depth||.6,Sh=c.shelf||.9,CH=Math.max(Sh+.4,c.ch||2.4),n=c.n||3,dim=r&&r.spots?.45:.6;
+  const buildCurio=(c,p)=>{const r=R(c.room),W=c.w||1.3,D=c.depth||.4,Sh=c.shelf||.8,CH=Math.max(Sh+.6,c.ch||2.3),IH=CH-Sh,dim=r&&r.spots?.4:.5;
+    const g=new THREE.Group();g.position.set(p.x+p.nx*.12,0,p.y+p.ny*.12);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
+    const A=at(r,c.side,c.t),B=at(r,c.side,c.t+1),sg=Math.sign((B.x-A.x)*p.ny-(B.y-A.y)*p.nx)||1,X=u=>sg*(u-.5)*W;
+    const ph=col=>new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),shininess:30,specular:0x221510});
+    const add=(w,h,d,x,y,z,m,pick)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);if(pick){o.userData.item=c;W3.picks.push(o)}return o};
+    const wood=ph(c.col||'#4a2418'),back=new THREE.MeshBasicMaterial({color:new THREE.Color(c.bg||'#151313').convertSRGBToLinear()}),fw=.06,st=.025,dd=D-.04;
+    if(Sh>.05){add(W+.1,.08,D+.06,0,Sh-.04,D/2,wood,1);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>add(.06,Sh-.08,.06,a*(W/2-.02),(Sh-.08)/2,D/2+b*(D/2-.02),wood,1));add(W,.1,.03,0,Sh-.13,D-.01,wood)}
+    add(W+2*fw,fw,D,0,CH+fw/2,D/2,wood,1);add(W+2*fw,fw,D,0,Sh+fw/2-.02,D/2,wood,1);add(fw,IH+fw,D,-(W/2+fw/2),Sh+IH/2,D/2,wood,1);add(fw,IH+fw,D,W/2+fw/2,Sh+IH/2,D/2,wood,1);
+    add(W,IH,.02,0,Sh+IH/2,.01,back);
+    CURIO.shelves.forEach(([a,b,v])=>{const y=Sh+v*IH,len=(b-a)*W;if(v>0)add(len,st,dd,X((a+b)/2),y,dd/2+.02,wood);
+      [[a,-1],[b,1]].forEach(([e,s])=>{if(e>0&&e<1&&v>0){const curl=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,dd,10),wood);curl.rotation.x=Math.PI/2;curl.position.set(X(e)+sg*s*.005,y+.025,dd/2+.02);g.add(curl)}})});
+    CURIO.posts.forEach(([u,v0,v1])=>add(st,(v1-v0)*IH,dd,X(u),Sh+(v0+v1)/2*IH,dd/2+.02,wood));
+    const gl=add(W,IH,.012,0,Sh+IH/2,D,glassM());gl.renderOrder=2;
+    const L=new THREE.PointLight(0xfff0d8,.9,2.4,1.4);L.position.set(0,CH-.1,D*.7);g.add(L);
+    const a=at(r,c.side,c.t-W/2-fw),b=at(r,c.side,c.t+W/2+fw),o=.12+D+.15;W3.segs.push([a.x+a.nx*o,a.y+a.ny*o,b.x+b.nx*o,b.y+b.ny*o])};
+  const buildCase=(c,p)=>{if(c.style=='curio')return buildCurio(c,p);const r=R(c.room),W=c.w,D=c.depth||.6,Sh=c.shelf||.9,CH=Math.max(Sh+.4,c.ch||2.4),n=c.n||3,dim=r&&r.spots?.45:.6;
     const g=new THREE.Group();g.position.set(p.x+p.nx*.12,0,p.y+p.ny*.12);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
     const ph=col=>new THREE.MeshPhongMaterial({color:new THREE.Color(col).convertSRGBToLinear().multiplyScalar(dim),shininess:4,specular:0x080808});
     const add=(w,h,d,x,y,z,m,pick)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);if(pick){o.userData.item=c;W3.picks.push(o)}return o};
@@ -1470,7 +1493,7 @@ function buildWorld(){
       const inC=caseOf(it),g=new THREE.Group();g.position.set(p.x,0,p.y);g.rotation.y=(inC?Math.atan2(p.nx,p.ny):0)-(it.rot||0)*Math.PI/180;sc.add(g);
       if(inC)it={...it,plinth:false,vitrine:false,spot:false,_real:it};
       const vt=!inC&&vitOf(it._real||it),fx0=!inC&&(vt||fixAt(p.x,p.y,'case'));if(fx0)it={...it,plinth:false,vitrine:false,_real:it._real||it};
-      const base=(fx0?(vt?holdFrame(vt).base:.86):inC?(inC.shelf||.9)+.03:it.plinth?.9:0)+(!inC&&R(it.room)?.decor=='tokonoma'&&R(it.room).fit!==false?.1:0),sz=it.size||1,pw=Math.max(.5,sz*(it.vitrine?1.12:.9));
+      const base=(fx0?(vt?holdFrame(vt).base:.86):inC?(inC.style=='curio'?curioSlot(inC,it.slot||0).y:(inC.shelf||.9)+.03):it.plinth?.9:0)+(!inC&&R(it.room)?.decor=='tokonoma'&&R(it.room).fit!==false?.1:0),sz=it.size||1,pw=Math.max(.5,sz*(it.vitrine?1.12:.9));
       const rr=R(it.room);if(rr&&rr.spots&&!inC){const H=rr.hgt||4;spotAt(p.x+.9,H-.15,p.y+.9,p.x,base+sz*.4,p.y,pw*.75+.1)}
       if(it.spot){const sl=new THREE.PointLight(0xffc68a,1.6,4.5,1.5);sl.position.set(0,base+sz+1.3,.4);g.add(sl)}
       if(it.plinth){const pb=new THREE.Mesh(new THREE.BoxGeometry(pw,base,pw),lam(it.plinthCol||'#f1ede4'));if(R(it.room)?.spots)pb.material.color.multiplyScalar(.45);pb.position.y=base/2;g.add(pb);pb.userData.item=it;W3.picks.push(pb);
