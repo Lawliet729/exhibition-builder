@@ -604,17 +604,17 @@ function buildRock(g,it,dim){const R=rng32(seedOf(it.id)),w=it.w||.9,d=it.d||.7,
   const dark=new THREE.MeshPhongMaterial({color:new THREE.Color('#6f6c66').convertSRGBToLinear().multiplyScalar(dim),flatShading:true,shininess:4});
   const bg=new THREE.CylinderGeometry(w*.55,w*.6,.2,11,1);bg.scale(1,1,ez);bg.translate(0,.1,0);roughen(bg,.035,5,R()*50);const base=new THREE.Mesh(bg,dark);g.add(base);
   const y0=.18,ph=[R()*6,R()*6,R()*6,R()*6],off=R()*100,ax=y=>{const t=(y-y0)/(H-y0);return[w*.13*Math.sin(t*4.5+ph[0])+w*.05*Math.sin(t*10+ph[1]),w*.06*Math.sin(t*3+ph[3])]},
-    rad=y=>{const t=Math.max(0,Math.min(1,(y-y0)/(H-y0)));return w/2*(.5+.22*Math.sin(t*4+ph[2])+.25*t)*(.7+.3*Math.min(1,t/.12))};
+    rad=y=>{const t=Math.max(0,Math.min(1,(y-y0)/(H-y0)));return w/2*(.66+.16*Math.sin(t*4+ph[2])+.18*t)*(.78+.22*Math.min(1,t/.12))};
   const holes=[],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
-  for(let i=0;i<24;i++){const y=y0+.12+(H-y0-.3)*R(),[cx,cz]=ax(y),r=rad(y),side=R()<.7,a=side?(R()-.5)*.7:Math.PI/2+(R()-.5)*.7,dx=Math.sin(a),dz=Math.cos(a)*ez,dy=(R()-.5)*.5,L=r*1.8,sh=(R()<.5?-1:1)*r*(.38+.3*R()),ox=-dz/ez*sh,oz=dx*sh*ez;
-    holes.push([[cx+ox-dx*L,y-dy*L,cz+oz-dz*L],[cx+ox+dx*L,y+dy*L,cz+oz+dz*L],Math.min(r*.42,w*(.05+.07*R()))])}
-  for(let i=0;i<80;i++){const y=y0+.05+(H-y0-.1)*R(),[cx,cz]=ax(y),r=rad(y),a=R()*6.28,p=[cx+Math.cos(a)*r*.85,y,cz+Math.sin(a)*r*.85*ez];holes.push([p,p,w*(.035+.065*R())])}
+  for(let i=0;i<9;i++){const y=y0+.18+(H-y0-.4)*R(),[cx,cz]=ax(y),r=rad(y),a=(R()-.5)*.9+(R()<.25?Math.PI/2:0),dx=Math.sin(a),dz=Math.cos(a)*ez,dy=(R()-.5)*.4,L=r*1.7,sh=(R()-.5)*r*.7,ox=-dz/ez*sh,oz=dx*sh*ez;
+    holes.push([[cx+ox-dx*L,y-dy*L,cz+oz-dz*L],[cx+ox+dx*L,y+dy*L,cz+oz+dz*L],r*(.3+.15*R()),.55])}
+  for(let i=0;i<45;i++){const y=y0+.08+(H-y0-.16)*R(),[cx,cz]=ax(y),r=rad(y),a=R()*6.28,p=[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r*ez];holes.push([p,p,r*(.2+.22*R()),.2+.12*R()])}
   const dseg=(p,A,B)=>{const ab=sub(B,A),ap=sub(p,A),l=ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2];let t=l?(ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/l:0;t=Math.max(0,Math.min(1,t));const q=[A[0]+ab[0]*t-p[0],A[1]+ab[1]*t-p[1],A[2]+ab[2]*t-p[2]];return Math.hypot(q[0],q[1],q[2])};
   const F=(x,y,z)=>{const [cx,cz]=ax(y),r=rad(y),dist=Math.hypot(x-cx,(z-cz)/ez);let v=(r-dist)/w;
-    const q=3.2/w;v+=.16*vnoise(x*q+off,y*q,z*q)+.08*vnoise(2.2*x*q+off,2.2*y*q,2.2*z*q)+.04*vnoise(4.5*x*q,4.5*y*q+off,4.5*z*q);
+    const q=2.6/w;v+=.1*vnoise(x*q+off,y*q,z*q)+.035*vnoise(2.2*x*q+off,2.2*y*q,2.2*z*q);
     v=Math.min(v,(H-.06+.08*vnoise(x*q,off,z*q)-y)/w*1.2,(y-y0+.03)/w*3);
-    for(const [A,B,hr] of holes){const e=(dseg([x,y,z],A,B)-hr)/w*1.3;if(e<v)v=e}const sp=(r*.22-dist)/w*1.5;if(y>y0&&y<H-.15&&sp>v)v=sp;return v};
-  const h=w/26,x0=-w*.85,z0=-w*.85*ez,nx=Math.ceil(1.7*w/h)+1,nz=Math.ceil(1.7*w*ez/h)+1,ny=Math.ceil((H-y0+.1)/h)+1,yb=y0-.04,N=nx*ny*nz,f=new Float32Array(N),I=(i,j,k)=>(k*ny+j)*nx+i;
+    for(const [A,B,hr,am] of holes){const e=dseg([x,y,z],A,B)/hr;if(e<1){const k=1-e*e;v-=am*k*k}}const sp=(r*.3-dist)/w*1.2;if(y>y0&&y<H-.2&&sp>v)v=sp;return v};
+  const h=w/32,x0=-w*.85,z0=-w*.85*ez,nx=Math.ceil(1.7*w/h)+1,nz=Math.ceil(1.7*w*ez/h)+1,ny=Math.ceil((H-y0+.1)/h)+1,yb=y0-.04,N=nx*ny*nz,f=new Float32Array(N),I=(i,j,k)=>(k*ny+j)*nx+i;
   for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)f[I(i,j,k)]=(i==0||j==0||k==0||i==nx-1||j==ny-1||k==nz-1)?-1:F(x0+i*h,yb+j*h,z0+k*h);
   const pos=[],vid=new Int32Array(N).fill(-1),E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],C=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
   for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const v=C.map(([a,b,c])=>f[I(i+a,j+b,k+c)]);let m=0;v.forEach((s,n)=>{if(s>0)m|=1<<n});if(m==0||m==255)continue;
