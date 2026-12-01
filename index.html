@@ -779,7 +779,7 @@ const TEMPLATES=[
  {name:'Scholar’s studio',desc:'A quiet studio with a painting table, a table case for handscrolls and shelves for objects. A moon gate opens onto a small walled garden.',
   title:'Untitled exhibition',intro:'',
   rooms:[
-   {k:'st',name:'Studio',x:0,y:0,w:7,h:5,entry:'e',wall:'#eee6d4',wallPat:'studio plaster',floor:'#5b3a26',floorPat:'wood',ceil:'#5a3d28',ceilPat:'wood beams',hgt:3.4,light:.85,theme:'A scholar’s studio. Brushes, inkstones and paintings were used and enjoyed here, not only displayed.'},
+   {k:'st',name:'Studio',x:0,y:0,w:7,h:5,entry:'e',wall:'#eee6d4',wallPat:'plaster',floor:'#5b3a26',floorPat:'wood',ceil:'#5a3d28',ceilPat:'wood beams',hgt:3.4,light:.85,theme:'A scholar’s studio. Brushes, inkstones and paintings were used and enjoyed here, not only displayed.'},
    {k:'ga',name:'Garden',x:0,y:5,w:7,h:5,outdoor:true,wall:'#ebe7df',wallPat:'plaster',floor:'#8f8a80',floorPat:'gravel',ceil:'#2a2926',hgt:2.6,light:1,theme:'A small walled garden. The stone base can hold a scholar’s rock.'}],
   doors:[['st','ga','moon']],
   items:[['st','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:2.35,style:'table',title:'Painting table',w:2.4,d:.9,hgt:.8,col:'#4a2e1e'}],
@@ -1274,11 +1274,11 @@ function buildWorld(){
         const m=new THREE.Mesh(new THREE.BoxGeometry(len+e0+e1,H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO+(hz?sh:0),H/2,(p.y+q.y)/2+p.ny*WO+(hz?0:sh));if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
         W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12])});
       openings(rm,side).forEach(([a,b,oid])=>{const p=at(rm,side,a),q=at(rm,side,b),op=oid&&doorShape(rm.id,oid)=='open',dh=op?(R(oid)?.outdoor&&!rm.outdoor?H-.4:Math.min(H,R(oid)?.hgt||4)):Math.min(2.8,H-.2);if(op&&H-dh<.01)return;
-        if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Rr=Math.min(1.4,L/2-.04,(H-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
+        if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Hm=Math.min(H,R(oid)?.hgt||H),Rr=Math.min(1.4,L/2-.04,(Hm-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
           const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(cx-hc,0);sh.absarc(cx,cy,Rr,a1,a2,true);sh.lineTo(L,0);sh.lineTo(L,H);sh.lineTo(0,H);sh.closePath();
           const ge=new THREE.ExtrudeGeometry(sh,{depth:WT,bevelEnabled:false,curveSegments:64});ge.translate(-L/2,0,-WT/2);
           const wm=sideMat(rm,side,1,1),rev=new THREE.MeshLambertMaterial({color:new THREE.Color('#6f6b64').convertSRGBToLinear().multiplyScalar(rm.spots?.5:1)});
-          const m=new THREE.Mesh(ge,[wm,rev]);m.position.set((p.x+q.x)/2+p.nx*WO,0,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+          const m=new THREE.Mesh(ge,[wm,rev]);m.position.set((p.x+q.x)/2+p.nx*WT/2,0,(p.y+q.y)/2+p.ny*WT/2);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
           return}
         if(rm.outdoor)return; // no lintel over openings in a garden fence
         const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,H-dh,WT),sideMat(rm,side,b-a,H-dh,(H-dh)/H));m.position.set((p.x+q.x)/2+p.nx*WO,dh+(H-dh)/2,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)});
