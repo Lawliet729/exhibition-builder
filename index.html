@@ -59,6 +59,11 @@ main{position:relative;overflow:hidden}
 aside{background:var(--panel);overflow:auto;padding:16px}
 aside.left{border-right:1px solid var(--line)}
 aside.right{border-left:1px solid var(--line)}
+header,aside{--veil:light-dark(rgba(250,247,240,.42),rgba(18,19,16,.62));background:linear-gradient(var(--veil),var(--veil)),url(img/home.jpg) no-repeat}
+header{background-size:auto,100% auto;background-position:0 0,center 8%}
+aside.left{background-size:auto,auto 112%;background-position:0 0,19% 60%}
+aside.right{background-size:auto,auto 112%;background-position:0 0,77% 40%}
+.planbox{background:var(--bg)}
 aside h2{font-size:15px;margin:0 0 10px;font-weight:700}
 aside h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:var(--mute)}
 .stackb{display:grid;gap:8px}
@@ -124,7 +129,7 @@ input[type=color]{height:38px;padding:2px!important}
   <div class="hfoot"><div class="credit" id="hCredit"></div><div class="hby">© Yutong Li</div></div>
 </div>
 <header>
-  <div class="brand"><span class="name"><b style="color:#a85a32">A</b><b style="color:#3f8f7a">R</b><b style="color:#2b5f86">T</b>OPIA</span><small class="tag">Build a virtual exhibition</small><small class="credit">Designed by Yutong Li</small></div>
+  <div class="brand"><span class="name"><b style="color:light-dark(#a85a32,#d58c5e)">A</b><b style="color:light-dark(#3f8f7a,#72c2a8)">R</b><b style="color:light-dark(#2b5f86,#79aed6)">T</b>OPIA</span><small class="tag">Build a virtual exhibition</small><small class="credit">Designed by Yutong Li</small></div>
   <input id="exTitle" aria-label="Exhibition title" value="">
   <div class="seg" role="group" aria-label="Mode">
     <button id="mDesign" aria-pressed="true">Design</button>
