@@ -16,7 +16,9 @@
 #home .hbtns button.primary{background:#851013;border-color:#851013;color:#fff}
 #home .hbtns button.primary:hover{background:#6e0d10}
 #home .hbtns small{display:block;font-size:13px;opacity:.75;margin-top:2px}
-#home .credit{position:absolute;right:14px;bottom:10px;z-index:1;font-size:12px;color:#5e5a52;background:rgba(228,224,214,.8);padding:3px 8px;border-radius:4px}
+#home .hfoot{position:absolute;right:16px;bottom:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#home .hfoot>div{font-size:13px;color:#4a463f;background:rgba(228,224,214,.85);padding:3px 8px;border-radius:4px}
+#home .credit[hidden]{display:none}
 @media (max-width:760px){#home .art{width:100%;opacity:.35}#home .art::after{display:none}#home .copy{max-width:none;padding:32px 20px}}
 .brand{cursor:pointer}
 </style><script>(function(){var h=location.hash;if(h.indexOf('access_token=')<0)return;var q=new URLSearchParams(h.slice(1)),t=q.get('access_token'),e=+q.get('expires_in')||2592000;window.__skfbcb=1;try{localStorage.setItem('skfb_token',JSON.stringify({t:t,exp:Date.now()+e*1000-60000}))}catch(x){}try{if(window.opener&&window.opener!==window){window.opener.postMessage({skfbToken:t,exp:e},location.origin);window.close();return}}catch(x){}location.replace(location.pathname)})()</script></head><body>
@@ -118,9 +120,8 @@ input[type=color]{height:38px;padding:2px!important}
       <button id="hSample">See the sample exhibition<small>From Kiln Light to Ocean Blue</small></button>
       <button id="hOpen">Open a saved file</button>
     </div>
-    <div class="hby">Designed by Yutong Li</div>
   </div>
-  <div class="credit" id="hCredit"></div>
+  <div class="hfoot"><div class="credit" id="hCredit"></div><div class="hby">© Yutong Li</div></div>
 </div>
 <header>
   <div class="brand"><span class="name"><b style="color:#d0202e">A</b><b style="color:#f2b400">R</b><b style="color:#1d4fa0">T</b>OPIA</span><small class="tag">Build a virtual exhibition</small><small class="credit">Designed by Yutong Li</small></div>
