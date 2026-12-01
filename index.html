@@ -67,7 +67,7 @@ aside.right{background-size:auto,auto 112%;background-position:0 0,77% 40%}
 aside h2{font-size:15px;margin:0 0 10px;font-weight:700}
 aside h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:var(--mute)}
 .stackb{display:grid;gap:8px}
-.stackb .btn{justify-content:flex-start;width:100%}
+.stackb .btn{justify-content:flex-start;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;text-align:left;line-height:22px}
 .hint{color:var(--mute);font-size:13px;margin:8px 0 0}
 .planbox{position:relative;overflow:hidden;touch-action:none}
 #plan{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default}
@@ -153,22 +153,22 @@ input[type=color]{height:38px;padding:2px!important}
       <h3>Add to the selected room</h3>
       <div class="stackb">
         <button class="btn" id="aImg">Upload image</button>
-        <button class="btn" id="aGlb">Upload 3D model (.glb)</button>
-        <button class="btn" id="aSkfb">Find a model on Sketchfab</button>
-        <button class="btn" id="aVid">Upload video (.mp4)</button>
+        <button class="btn" id="aGlb" title="Upload 3D model (.glb)">Upload 3D model</button>
+        <button class="btn" id="aSkfb" title="Find a model on Sketchfab">Find on Sketchfab</button>
+        <button class="btn" id="aVid" title="Upload video (.mp4)">Upload video</button>
       </div>
       <h3>Assets</h3>
       <div class="stackb">
-        <button class="btn" id="aTxt">Add wall text or colour panel</button>
-        <button class="btn" id="aCase">Add wall case for 3D models</button>
-        <button class="btn" id="aVit">Add display case</button>
-        <button class="btn" id="aTcase">Add table case (for scrolls and books)</button>
-        <button class="btn" id="aTable">Add table</button>
-        <button class="btn" id="aPlat">Add platform or plinth</button>
-        <button class="btn" id="aNiche">Add wall niche</button>
-        <button class="btn" id="aBench">Add gallery bench</button>
-        <button class="btn" id="aPod">Add podium</button>
-        <button class="btn" id="aSpot">Add spotlight</button>
+        <button class="btn" id="aTxt" title="Add wall text or colour panel">Wall text or panel</button>
+        <button class="btn" id="aCase" title="Add wall case for 3D models">Wall case</button>
+        <button class="btn" id="aVit" title="Add display case">Display case</button>
+        <button class="btn" id="aTcase" title="Add table case (for scrolls and books)">Table case</button>
+        <button class="btn" id="aTable" title="Add table">Table</button>
+        <button class="btn" id="aPlat" title="Add platform or plinth">Platform or plinth</button>
+        <button class="btn" id="aNiche" title="Add wall niche">Wall niche</button>
+        <button class="btn" id="aBench" title="Add gallery bench">Gallery bench</button>
+        <button class="btn" id="aPod" title="Add podium">Podium</button>
+        <button class="btn" id="aSpot" title="Add spotlight">Spotlight</button>
       </div>
       <input type="file" id="fImg" accept="image/*" multiple hidden>
       <input type="file" id="fGlb" accept=".glb,model/gltf-binary" hidden>
@@ -486,14 +486,14 @@ function drawProps(){
       <div class="row2">${fld('w','Opening width (m)',it.w,'number','min="0.4" step="0.1"')}${fld('h','Opening height (m)',it.h,'number','min="0.5" step="0.1"')}</div>
       <div class="row2">${fld('cy','Centre height (m)',it.cy,'number','min="0.5" step="0.05"')}${fld('depth','Depth (m)',it.depth,'number','min="0.2" max="1.2" step="0.05"')}</div>
       <div class="row2">${fld('col','Frame colour',it.col||'#8a7458','color')}${fld('bg','Inside colour',it.bg||'#4a3428','color')}</div>
-      <p class="hint">Drag it along the walls in the plan. It also works on a freestanding wall. To place a 3D model in it, keep the niche selected and click “Upload 3D model (.glb)”, or drag a model onto it in the plan. ${inV.length?'Inside: '+inV.map(m=>esc(m.title||'Untitled')).join(', ')+'.':'The niche is empty.'}</p>
+      <p class="hint">Drag it along the walls in the plan. It also works on a freestanding wall. To place a 3D model in it, keep the niche selected and click “Upload 3D model”, or drag a model onto it in the plan. ${inV.length?'Inside: '+inV.map(m=>esc(m.title||'Untitled')).join(', ')+'.':'The niche is empty.'}</p>
       <div class="stackb"><button class="btn danger" id="del">Delete</button></div>`;bindProps(it,false);return}
     if(it.type=='vitrine'){const inV=S.items.filter(m=>m.invit==it.id),sty=it.style||'case',glass=sty=='case'||sty=='tablecase';P.innerHTML=`<h2>${{case:'Display case',tablecase:'Table case',table:'Table',platform:'Platform or plinth'}[sty]}</h2>${fld('title','Name (for your reference)',it.title)}
       <label class="f">Type<select data-k="style">${[['case','Display case (tall glass)'],['tablecase','Table case (low glass)'],['table','Table (no glass)'],['platform','Platform or plinth (solid)']].map(([v,l])=>`<option value="${v}" ${sty==v?'selected':''}>${l}</option>`).join('')}</select></label>
       <div class="row2">${fld('w','Length (m)',it.w,'number','min="0.4" step="0.1"')}${fld('d','Depth (m)',it.d,'number','min="0.3" step="0.05"')}</div>
       <div class="row2">${fld('hgt',glass?'Base height (m)':'Height (m)',it.hgt??.82,'number','min="0.05" max="1.6" step="0.05"')}${glass?fld('gh','Glass height (m)',it.gh??.75,'number','min="0.1" max="2" step="0.05"'):''}</div>
       <div class="row2">${fld('col',glass?'Base colour':'Colour',it.col||'#3b3631','color')}${fld('rot','Turn (degrees)',it.rot||0,'number','step="15"')}</div>
-      <p class="hint">${it.against?'It stands against a wall. Drag it to the middle of a room to make it freestanding.':'It is freestanding. Drag it close to a wall and it lines up against the wall.'} To put a 3D model ${glass?'inside':'on top'}, keep it selected and click “Upload 3D model (.glb)”, or drag a model onto it in the plan. ${inV.length?'Inside: '+inV.map(m=>esc(m.title||'Untitled')).join(', ')+'.':'The case is empty.'}</p>
+      <p class="hint">${it.against?'It stands against a wall. Drag it to the middle of a room to make it freestanding.':'It is freestanding. Drag it close to a wall and it lines up against the wall.'} To put a 3D model ${glass?'inside':'on top'}, keep it selected and click “Upload 3D model”, or drag a model onto it in the plan. ${inV.length?'Inside: '+inV.map(m=>esc(m.title||'Untitled')).join(', ')+'.':'The case is empty.'}</p>
       <div class="stackb"><button class="btn danger" id="del">Delete</button></div>`;bindProps(it,false);return}
     if(it.type=='bench'||it.type=='podium'){P.innerHTML=`<h2>${it.type=='bench'?'Gallery bench':'Podium'}</h2>${fld('title','Name (for your reference)',it.title)}
       <div class="row2">${fld('col','Colour',it.col||FURN[it.type].col,'color')}${fld('rot','Turn (degrees)',it.rot||0,'number','step="15"')}</div>
@@ -508,7 +508,7 @@ function drawProps(){
     if(it.type=='model')h+=`<p class="hint" style="margin:0 0 10px">${it.asset&&URLS[it.asset]?'Model file: '+esc(it.file||'model.glb'):'No model file yet. A grey stand-in shows in the walk-through.'}</p>`;
     if(it.type=='case'){const inC=S.items.filter(m=>m.incase==it.id);
       h+=fld('title','Case name (for your reference)',it.title)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="1" step="0.1"')}${fld('n','Number of spots (1 to 5)',it.n||3,'number','min="1" max="5" step="1"')}</div><div class="row2">${fld('shelf','Shelf height (m)',it.shelf||.9,'number','min="0.3" step="0.05"')}${fld('ch','Top of case (m)',it.ch||2.4,'number','min="1.2" step="0.1"')}</div><div class="row2">${fld('depth','Depth (m)',it.depth||.6,'number','min="0.3" step="0.05"')}${fld('bg','Inside colour',it.bg||'#ece7dc','color')}</div>
-      <p class="hint" style="margin:0 0 10px">${inC.length?'In this case: '+inC.map(m=>esc(m.title||'Untitled')+' (spot '+((m.slot||0)+1)+')').join(', ')+'.':'The case is empty.'} To fill a spot, keep the case selected and click “Upload 3D model (.glb)”, or choose this case in a model’s settings.</p>`}
+      <p class="hint" style="margin:0 0 10px">${inC.length?'In this case: '+inC.map(m=>esc(m.title||'Untitled')+' (spot '+((m.slot||0)+1)+')').join(', ')+'.':'The case is empty.'} To fill a spot, keep the case selected and click “Upload 3D model”, or choose this case in a model’s settings.</p>`}
     else if(it.type=='text'){h+=fld('title','Heading',it.title)+area('label','Text',it.label)+`<div class="row2">${fld('w','Width (m)',it.w,'number','min="0.4" step="0.1"')}${fld('h','Height (m)',it.h||+(it.w*.75).toFixed(2),'number','min="0.3" step="0.1"')}</div><div class="row2">${fld('cy','Centre height (m)',it.cy,'number','step="0.1"')}${fld('bg','Background colour',it.bg||'#1d1c19','color')}</div><div class="row2">${fld('ink','Heading colour',it.ink||(lum(it.bg||'#1d1c19')<.55?'#f3eee2':'#1d1b17'),'color')}${fld('ink2','Text colour',it.ink2||(lum(it.bg||'#1d1c19')<.55?'#d9d3c4':'#3a3731'),'color')}</div><div class="row2"><label class="f">Frame shape<select data-k="shape">${[['','Rectangle'],['octagon','Octagonal garden window'],['round','Round window']].map(([v,l])=>`<option value="${v}" ${(it.shape||'')==v?'selected':''}>${l}</option>`).join('')}</select></label>${fld('rim','Window frame colour',it.rim||'#55524d','color')}</div><p class="hint" style="margin:-4px 0 10px">Leave the heading and text empty to make a plain colour panel.</p>`}
     else{
       h+=`<p class="hint" style="margin:0 0 6px">Visitor label preview</p><div class="cap" id="capPrev">${caption(it)||'<i>Fill in the fields below.</i>'}</div>`;
@@ -960,7 +960,7 @@ function skfbForget(){try{localStorage.removeItem('skfb_token')}catch(e){}}
 window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.skfbToken)return;
   try{localStorage.setItem('skfb_token',JSON.stringify({t:e.data.skfbToken,exp:Date.now()+(e.data.exp||2592000)*1000-60000}))}catch(x){}
   skfb.msg='You are signed in to Sketchfab.';if($('#skPanel'))showSkfb()});
-function skfbLogin(){if(!SKFB_CLIENT_ID){skfb.msg='Sign-in is not ready yet. For now, click “Open on Sketchfab”, download the model as GLB, and use “Upload 3D model (.glb)”.';showSkfb();return}
+function skfbLogin(){if(!SKFB_CLIENT_ID){skfb.msg='Sign-in is not ready yet. For now, click “Open on Sketchfab”, download the model as GLB, and use “Upload 3D model”.';showSkfb();return}
   const u='https://sketchfab.com/oauth2/authorize/?response_type=token&client_id='+encodeURIComponent(SKFB_CLIENT_ID)+'&state='+uid();
   const w=window.open(u,'skfb','width=520,height=720');if(!w){skfb.msg='The browser blocked the sign-in window. Allow pop-ups for this site and try again.';showSkfb()}}
 function skThumb(r){const im=(r.thumbnails&&r.thumbnails.images||[]).slice().sort((a,b)=>a.width-b.width);const p=im.find(i=>i.width>=200)||im[im.length-1];return p?p.url:''}
@@ -999,7 +999,7 @@ function showSkfb(){if(mode!='design')setMode('design');
 function skSay(m){skfb.msg=m;const e=$('#skMsg');if(e)e.textContent=m}
 async function skfbAdd(r){if(!r||skfb.busy)return;
   if(!targetRoom()){skSay('Select a room on the plan first.');return}
-  const tok=skfbToken();if(!tok){skSay(SKFB_CLIENT_ID?'Please log in with Sketchfab first.':'Adding directly is not ready yet. Click “Open on Sketchfab”, download the model as GLB, then use “Upload 3D model (.glb)”.');return}
+  const tok=skfbToken();if(!tok){skSay(SKFB_CLIENT_ID?'Please log in with Sketchfab first.':'Adding directly is not ready yet. Click “Open on Sketchfab”, download the model as GLB, then use “Upload 3D model”.');return}
   skfb.busy=true;skSay('Asking Sketchfab for “'+(r.name||'the model')+'”…');
   try{const d=await fetch(SKFB_API+'/models/'+r.uid+'/download',{headers:{Authorization:'Bearer '+tok}});
     if(d.status==401){skfbForget();throw new Error('Your Sketchfab sign-in has ended. Please log in again.')}
