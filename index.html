@@ -600,15 +600,41 @@ function vnoise(x,y,z){const fl=Math.floor,X=fl(x),Y=fl(y),Z=fl(z),sm=t=>t*t*(3-
   return L(L(L(h(X,Y,Z),h(X+1,Y,Z),u),L(h(X,Y+1,Z),h(X+1,Y+1,Z),u),v),L(L(h(X,Y,Z+1),h(X+1,Y,Z+1),u),L(h(X,Y+1,Z+1),h(X+1,Y+1,Z+1),u),v),w)}
 function roughen(geo,amp,fq,off){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)*fq+off,y=p.getY(i)*fq,z=p.getZ(i)*fq,n=(a)=>vnoise(x+a,y,z)+.5*vnoise(2.3*x+a,2.3*y,2.3*z);
   p.setXYZ(i,p.getX(i)+amp*n(0),p.getY(i)+amp*n(17.3),p.getZ(i)+amp*n(41.7))}p.needsUpdate=true;geo.computeVertexNormals()}
-function buildRock(g,it,dim){const R=rng32(seedOf(it.id)),w=it.w||.9,d=it.d||.7,H=it.hgt??1.6,col=new THREE.Color(it.col||'#7f8082').convertSRGBToLinear().multiplyScalar(dim);
-  const mat=new THREE.MeshPhongMaterial({color:col,flatShading:true,shininess:6}),dark=new THREE.MeshPhongMaterial({color:col.clone().multiplyScalar(.7),flatShading:true,shininess:4});
-  const bg=new THREE.CylinderGeometry(w*.5,w*.56,.2,11,1);bg.scale(1,1,d/w);bg.translate(0,.1,0);roughen(bg,.035,5,R()*50);const base=new THREE.Mesh(bg,dark);g.add(base);
-  const geos=[],n=8,ys=[];let px=0,pz=0;
-  for(let i=0;i<n;i++){const t=i/(n-1),r=w*(.15+.13*t+.05*R())*(i>=1&&i<=3?.7:1);px=Math.max(-w*.25,Math.min(w*.25,px+(R()-.5)*w*.35));pz=Math.max(-d*.15,Math.min(d*.15,pz+(R()-.5)*d*.2));
-    const y=.2+r*.5+t*(H-.2-r*1.4),s=new THREE.IcosahedronGeometry(r,2);s.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(px,y,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(R()*3,R()*3,R()*3)),new THREE.Vector3(.8+R()*.5,1.1+R()*.5,(d/w)*(.7+R()*.3))));geos.push(s);ys.push([px,y,pz,r])}
-  for(let i=0;i<6;i++){const [x,y,z,r]=ys[2+Math.floor(R()*(n-2))],a=R()*6.28,rr=r*(.55+.3*R()),tg=new THREE.TorusGeometry(rr,rr*.33,7,16),o=r*.75;
-    tg.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x+Math.cos(a)*o,y+(R()-.5)*r*.6,z+Math.sin(a)*o*.6),new THREE.Quaternion().setFromEuler(new THREE.Euler((R()-.5)*.8,-a+Math.PI/2+(R()-.5)*.6,(R()-.5)*.8)),new THREE.Vector3(1,1.3,1)));geos.push(tg)}
-  geos.forEach(ge=>{roughen(ge,w*.05,4.5,0);g.add(new THREE.Mesh(ge,mat))});return base}
+function buildRock(g,it,dim){const R=rng32(seedOf(it.id)),w=it.w||.9,d=it.d||.7,H=it.hgt??1.6,ez=Math.max(.5,d/w),col=new THREE.Color(it.col||'#a8a49a').convertSRGBToLinear().multiplyScalar(dim);
+  const dark=new THREE.MeshPhongMaterial({color:new THREE.Color('#6f6c66').convertSRGBToLinear().multiplyScalar(dim),flatShading:true,shininess:4});
+  const bg=new THREE.CylinderGeometry(w*.55,w*.6,.2,11,1);bg.scale(1,1,ez);bg.translate(0,.1,0);roughen(bg,.035,5,R()*50);const base=new THREE.Mesh(bg,dark);g.add(base);
+  const y0=.18,ph=[R()*6,R()*6,R()*6,R()*6],off=R()*100,ax=y=>{const t=(y-y0)/(H-y0);return[w*.13*Math.sin(t*4.5+ph[0])+w*.05*Math.sin(t*10+ph[1]),w*.06*Math.sin(t*3+ph[3])]},
+    rad=y=>{const t=Math.max(0,Math.min(1,(y-y0)/(H-y0)));return w/2*(.5+.22*Math.sin(t*4+ph[2])+.25*t)*(.7+.3*Math.min(1,t/.12))};
+  const holes=[],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  for(let i=0;i<24;i++){const y=y0+.12+(H-y0-.3)*R(),[cx,cz]=ax(y),r=rad(y),side=R()<.7,a=side?(R()-.5)*.7:Math.PI/2+(R()-.5)*.7,dx=Math.sin(a),dz=Math.cos(a)*ez,dy=(R()-.5)*.5,L=r*1.8,sh=(R()<.5?-1:1)*r*(.38+.3*R()),ox=-dz/ez*sh,oz=dx*sh*ez;
+    holes.push([[cx+ox-dx*L,y-dy*L,cz+oz-dz*L],[cx+ox+dx*L,y+dy*L,cz+oz+dz*L],Math.min(r*.42,w*(.05+.07*R()))])}
+  for(let i=0;i<80;i++){const y=y0+.05+(H-y0-.1)*R(),[cx,cz]=ax(y),r=rad(y),a=R()*6.28,p=[cx+Math.cos(a)*r*.85,y,cz+Math.sin(a)*r*.85*ez];holes.push([p,p,w*(.035+.065*R())])}
+  const dseg=(p,A,B)=>{const ab=sub(B,A),ap=sub(p,A),l=ab[0]*ab[0]+ab[1]*ab[1]+ab[2]*ab[2];let t=l?(ap[0]*ab[0]+ap[1]*ab[1]+ap[2]*ab[2])/l:0;t=Math.max(0,Math.min(1,t));const q=[A[0]+ab[0]*t-p[0],A[1]+ab[1]*t-p[1],A[2]+ab[2]*t-p[2]];return Math.hypot(q[0],q[1],q[2])};
+  const F=(x,y,z)=>{const [cx,cz]=ax(y),r=rad(y),dist=Math.hypot(x-cx,(z-cz)/ez);let v=(r-dist)/w;
+    const q=3.2/w;v+=.16*vnoise(x*q+off,y*q,z*q)+.08*vnoise(2.2*x*q+off,2.2*y*q,2.2*z*q)+.04*vnoise(4.5*x*q,4.5*y*q+off,4.5*z*q);
+    v=Math.min(v,(H-.06+.08*vnoise(x*q,off,z*q)-y)/w*1.2,(y-y0+.03)/w*3);
+    for(const [A,B,hr] of holes){const e=(dseg([x,y,z],A,B)-hr)/w*1.3;if(e<v)v=e}const sp=(r*.22-dist)/w*1.5;if(y>y0&&y<H-.15&&sp>v)v=sp;return v};
+  const h=w/26,x0=-w*.85,z0=-w*.85*ez,nx=Math.ceil(1.7*w/h)+1,nz=Math.ceil(1.7*w*ez/h)+1,ny=Math.ceil((H-y0+.1)/h)+1,yb=y0-.04,N=nx*ny*nz,f=new Float32Array(N),I=(i,j,k)=>(k*ny+j)*nx+i;
+  for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)f[I(i,j,k)]=(i==0||j==0||k==0||i==nx-1||j==ny-1||k==nz-1)?-1:F(x0+i*h,yb+j*h,z0+k*h);
+  const pos=[],vid=new Int32Array(N).fill(-1),E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],C=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+  for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const v=C.map(([a,b,c])=>f[I(i+a,j+b,k+c)]);let m=0;v.forEach((s,n)=>{if(s>0)m|=1<<n});if(m==0||m==255)continue;
+    let sx=0,sy=0,sz=0,c=0;for(const [a,b] of E){if((v[a]>0)!=(v[b]>0)){const t=v[a]/(v[a]-v[b]);sx+=C[a][0]+(C[b][0]-C[a][0])*t;sy+=C[a][1]+(C[b][1]-C[a][1])*t;sz+=C[a][2]+(C[b][2]-C[a][2])*t;c++}}
+    vid[I(i,j,k)]=pos.length/3;pos.push(x0+(i+sx/c)*h,yb+(j+sy/c)*h,z0+(k+sz/c)*h)}
+  const idx=[],q4=(a,b,c,e,fl)=>{if(a<0||b<0||c<0||e<0)return;fl?idx.push(a,e,c,a,c,b):idx.push(a,b,c,a,c,e)};
+  for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const s=f[I(i,j,k)]>0;
+    if(i<nx-1&&s!=(f[I(i+1,j,k)]>0))q4(vid[I(i,j-1,k-1)],vid[I(i,j,k-1)],vid[I(i,j,k)],vid[I(i,j-1,k)],s);
+    if(j<ny-1&&s!=(f[I(i,j+1,k)]>0))q4(vid[I(i-1,j,k-1)],vid[I(i-1,j,k)],vid[I(i,j,k)],vid[I(i,j,k-1)],s);
+    if(k<nz-1&&s!=(f[I(i,j,k+1)]>0))q4(vid[I(i-1,j-1,k)],vid[I(i,j-1,k)],vid[I(i,j,k)],vid[I(i-1,j,k)],s)}
+  {const P=new Int32Array(pos.length/3).map((_,i)=>i),fd=a=>{while(P[a]!=a)a=P[a]=P[P[a]];return a};for(let t=0;t<idx.length;t+=3){P[fd(idx[t+1])]=fd(idx[t]);P[fd(idx[t+2])]=fd(idx[t])}
+    const cnt={};for(let t=0;t<idx.length;t+=3){const r0=fd(idx[t]);cnt[r0]=(cnt[r0]||0)+1}let best=-1,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=+k}
+    const keep=[];for(let t=0;t<idx.length;t+=3)if(fd(idx[t])==best||cnt[fd(idx[t])]>bn*.25)keep.push(idx[t],idx[t+1],idx[t+2]);idx.length=0;idx.push(...keep)}
+  const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setIndex(idx);ge.computeVertexNormals();
+  const nr=ge.attributes.normal,cl=[],dd=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[.7,.7,0],[-.7,.7,0],[0,.7,.7],[0,.7,-.7]];
+  for(let n=0;n<pos.length/3;n++){const px=pos[3*n],py=pos[3*n+1],pz=pos[3*n+2],ox=nr.getX(n),oy=nr.getY(n),oz=nr.getZ(n);let occ=0;
+    for(const s of [2.5,5])for(const [a,b,c] of dd){const r=h*s;if(F(px+(ox+a*.8)*r,py+(oy+b*.8)*r,pz+(oz+c*.8)*r)>0)occ++}
+    const o=Math.max(.45,1-occ/20*1.1);cl.push(o,o,o)}
+  ge.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));
+  g.add(new THREE.Mesh(ge,new THREE.MeshPhongMaterial({color:col,vertexColors:true,shininess:5,side:THREE.DoubleSide})));return base}
 function buildPond(g,it,dim){const R=rng32(seedOf(it.id)),w=it.w||3,d=it.d||2,hh=it.hgt??.3,rim=Math.min(.28,Math.min(w,d)*.15),ph=[R()*6,R()*6,R()*6];
   const pts=(sx,sy)=>{const a=[];for(let i=0;i<48;i++){const t=i/48*Math.PI*2,f=1+.07*Math.sin(2*t+ph[0])+.05*Math.sin(3*t+ph[1])+.03*Math.sin(5*t+ph[2]);a.push(new THREE.Vector2(Math.cos(t)*sx*f,Math.sin(t)*sy*f))}return a};
   const outer=new THREE.Shape(pts(w/2,d/2)),ip=pts(w/2-rim,d/2-rim);outer.holes.push(new THREE.Path(ip.slice().reverse()));
@@ -627,7 +653,7 @@ function buildPond(g,it,dim){const R=rng32(seedOf(it.id)),w=it.w||3,d=it.d||2,hh
     g.add(f);const rx=(w/2-rim)*(.35+.3*R()),rz=(d/2-rim)*(.35+.3*R()),sp=(.12+.12*R())*(R()<.5?1:-1),p0=R()*6.28,y=hh-.12-.04*R();
     W3.fish.push(t=>{const a=p0+t*sp,x=Math.cos(a)*rx,z=Math.sin(a)*rz,dx=-Math.sin(a)*rx*sp,dz=Math.cos(a)*rz*sp;f.position.set(x,y,z);f.rotation.y=Math.atan2(-dz,dx);tail.rotation.y=Math.sin(t*6+p0)*.4})}
   return rimM}
-const VSTY={rock:{style:'rock',title:'Garden rock',w:.9,d:.7,hgt:1.6,col:'#7f8082'},pond:{style:'pond',title:'Fish pond',w:3,d:2,hgt:.3,col:'#7d786e'},tablecase:{style:'tablecase',title:'Table case',w:2.4,d:.7,hgt:.8,gh:.3,col:'#3b3631'},table:{style:'table',title:'Table',w:2.2,d:.8,hgt:.8,col:'#4a2e1e'},platform:{style:'platform',title:'Platform',w:1.6,d:1.2,hgt:.5,col:'#e9e5dc'}};
+const VSTY={rock:{style:'rock',title:'Garden rock',w:.9,d:.7,hgt:1.6,col:'#a8a49a'},pond:{style:'pond',title:'Fish pond',w:3,d:2,hgt:.3,col:'#7d786e'},tablecase:{style:'tablecase',title:'Table case',w:2.4,d:.7,hgt:.8,gh:.3,col:'#3b3631'},table:{style:'table',title:'Table',w:2.2,d:.8,hgt:.8,col:'#4a2e1e'},platform:{style:'platform',title:'Platform',w:1.6,d:1.2,hgt:.5,col:'#e9e5dc'}};
 function addFurn(type,extra){const r=targetRoom();if(!r)return;if(r.part){toast('Select a room, not a freestanding wall.');return}const k=S.items.filter(i=>i.room==r.id&&FURN[i.type]).length*.8;
   addItem({type,mount:'floor',room:r.id,fx:+Math.min(r.w-.6,r.w/2+k).toFixed(2),fy:+Math.min(r.h-.6,r.h/2+k).toFixed(2),rot:0,...FURN[type],...(extra||{})});toast('Drag it into place in the plan.')}
 $('#aBench').onclick=()=>addFurn('bench');$('#aVit').onclick=()=>addFurn('vitrine');
@@ -876,7 +902,7 @@ const TEMPLATES=[
    ['st','case','w',2.5,{style:'curio',title:'Curio cabinet',w:1.5,n:9,shelf:.8,ch:2.3,depth:.4,col:'#4a2418',bg:'#151313'}],
    ['st','text','n',6.2,{title:'Welcome',label:'Write your introduction here.',w:.9,h:1.1,cy:1.7,bg:'#efe6d2',ink:'#3a2a1c',ink2:'#4a3b2c'}],
    ['ga','text','s',3.5,{shape:'octagon',w:1.3,h:1.3,cy:1.6,bg:'#7d9466',rim:'#5f5a52'}],
-   ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:3,style:'rock',title:'Scholar’s rock',w:.8,d:.6,hgt:1.5,col:'#7f8082'}]]},
+   ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:3.5,fy:3,style:'rock',title:'Scholar’s rock',w:.8,d:.6,hgt:1.5,col:'#a8a49a'}]]},
  {name:'Scholar’s garden residence',desc:'A larger residence built around a garden: an entrance, a main hall, a studio, a library and a painting room, with a garden, a pavilion and a small court. A moon gate leads from the hall into the garden.',
   title:'Untitled exhibition',intro:'',
   rooms:[
@@ -900,7 +926,7 @@ const TEMPLATES=[
    ['lb','vitrine',null,null,{mount:'floor',rot:0,fx:3.3,fy:5.2,style:'tablecase',title:'Album case',w:1.8,d:.8,hgt:.8,gh:.3,col:'#3b2a1e'}],
    ['pr','vitrine',null,null,{mount:'floor',rot:0,fx:3.3,fy:5,style:'tablecase',title:'Handscroll case',w:3,d:.8,hgt:.8,gh:.3,col:'#3b2a1e'}],
    ['ga','text','n',6,{shape:'octagon',w:1.3,h:1.3,cy:1.6,bg:'#7d9466',rim:'#5f5a52'}],
-   ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:4,fy:4.2,style:'rock',title:'Scholar’s rock',w:.9,d:.7,hgt:1.8,col:'#7f8082'}],
+   ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:4,fy:4.2,style:'rock',title:'Scholar’s rock',w:.9,d:.7,hgt:1.8,col:'#a8a49a'}],
    ['ga','vitrine',null,null,{mount:'floor',rot:0,fx:7.8,fy:5,style:'pond',title:'Fish pond',w:3.4,d:2.2,hgt:.3,col:'#7d786e'}],
    ['pv','bench',null,null,{mount:'floor',fx:3,fy:3.8,rot:0,title:'Bench',w:2,d:.5,hgt:.45,col:'#4a2e1e'}]]},
  {name:'Buddhist cave shrine',desc:'A dim cave with an antechamber, a central pillar that visitors walk around, and niches in the walls and the pillar for sculpture.',
