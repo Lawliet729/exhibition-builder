@@ -313,7 +313,7 @@ function curioSlot(c,k){const s=CURIO.slots[Math.min(k,CURIO.slots.length-1)],Sh
 function slotPos(c,k){const r=R(c.room);if(!r)return null;const n=c.n||3,W=c.w,t=Math.min(c.t,sideLen(r,c.side))-W/2+(c.style=='curio'?curioSlot(c,k).u*W:(k+.5)*W/n),p=at(r,c.side,t),d=.12+(c.depth||.6)*.5;return{x:p.x+p.nx*d,y:p.y+p.ny*d,nx:p.nx,ny:p.ny}}
 const rotP=(x,y,deg)=>{const a=(deg||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]};
 function holdFrame(h){if(h.type=='vitrine'){const p=itemPos(h);return p&&{x:p.x,y:p.y,rot:h.rot||0,w:h.w,d:h.d,base:(h.hgt??.82)+(h.style=='table'||h.style=='platform'?0:.03)}}
-  if(h.type=='niche'){const r=R(h.room);if(!r)return null;const q=at(r,h.side,Math.min(h.t,sideLen(r,h.side))),dp=h.depth??.45,o=.12+dp/2;return{x:q.x+q.nx*o,y:q.y+q.ny*o,rot:h.side=='n'||h.side=='s'?0:90,w:h.w,d:dp,base:(h.cy??1.85)-(h.h??1.7)/2}}return null}
+  if(h.type=='niche'){const r=R(h.room);if(!r)return null;const q=at(r,h.side,Math.min(h.t,sideLen(r,h.side))),cav=nicheCaved(h),dp=cav?nicheDepth(h):h.depth??.45,o=cav?.12-dp/2:.12+dp/2;return{x:q.x+q.nx*o,y:q.y+q.ny*o,rot:h.side=='n'||h.side=='s'?0:90,w:h.w,d:dp,base:(h.cy??1.85)-(h.h??1.7)/2}}return null}
 const isHolder=v=>v.type=='vitrine'||v.type=='niche';
 function vitAt(x,y){for(const v of S.items){if(!isHolder(v))continue;const p=holdFrame(v);if(!p)continue;const [lx,ly]=rotP(x-p.x,y-p.y,-p.rot);if(Math.abs(lx)<=p.w/2-.05&&Math.abs(ly)<=p.d/2-.05)return v}return null}
 const vitOf=it=>it.type=='model'&&it.invit?S.items.find(v=>v.id==it.invit&&isHolder(v)):null;
@@ -390,7 +390,7 @@ function drawPlan(){
   });
   S.items.forEach((it,i)=>{const p=itemPos(it);if(!p)return;const s=sel&&sel.kind=='item'&&sel.id==it.id;
     const col=it.type=='text'?(it.bg&&!it.title&&!it.label?it.bg:'var(--mute)'):it.type=='model'?'var(--green)':it.type=='video'?'#8a4fbf':'var(--seal)';
-    if(it.mount=='wall'){const horiz=it.side=='n'||it.side=='s',w=it.w,th=it.type=='case'?(it.depth||.6):it.type=='niche'?(it.depth??.45):.26,off=it.type=='case'||it.type=='niche'?.12+th/2:.3,x=p.x+p.nx*off-(horiz?w/2:th/2),y=p.y+p.ny*off-(horiz?th/2:w/2);
+    if(it.mount=='wall'){const horiz=it.side=='n'||it.side=='s',w=it.w,th=it.type=='case'?(it.depth||.6):it.type=='niche'?nicheDepth(it):.26,off=it.type=='case'||it.type=='niche'?(nicheCaved(it)?.12-th/2:.12+th/2):.3,x=p.x+p.nx*off-(horiz?w/2:th/2),y=p.y+p.ny*off-(horiz?th/2:w/2);
       h+=`<rect x="${x}" y="${y}" width="${horiz?w:th}" height="${horiz?th:w}" fill="${it.type=='case'?'#b9b2a3':it.type=='niche'?esc(it.col||'#8a7458'):col}" ${s?'stroke="var(--ink)" stroke-width=".1"':''} data-item="${it.id}" style="cursor:grab"><title>${esc(it.title||'Untitled')}</title></rect>`;
       h+=`<text x="${p.x+p.nx*1}" y="${p.y+p.ny*1+.25}" font-size=".62" text-anchor="middle" fill="${col}" pointer-events="none">${i+1}</text>`}
     else if(it.type=='spot'){const a=spotAim(it,p);
@@ -604,6 +604,16 @@ function seedOf(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.cha
 function vnoise(x,y,z){const fl=Math.floor,X=fl(x),Y=fl(y),Z=fl(z),sm=t=>t*t*(3-2*t),u=sm(x-X),v=sm(y-Y),w=sm(z-Z),L=(a,b,t)=>a+(b-a)*t;
   const h=(i,j,k)=>{let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1274126177);n=Math.imul(n^n>>>13,1103515245);return((n^n>>>16)>>>0)/4294967296*2-1};
   return L(L(L(h(X,Y,Z),h(X+1,Y,Z),u),L(h(X,Y+1,Z),h(X+1,Y+1,Z),u),v),L(L(h(X,Y,Z+1),h(X+1,Y,Z+1),u),L(h(X,Y+1,Z+1),h(X+1,Y+1,Z+1),u),v),w)}
+// niches cut into rock: the opening is a hole in the wall and the recess goes back into the wall
+function nicheCaved(it){const r=it&&it.type=='niche'&&R(it.room);return!!r&&(it.pat||r.wallPat)=='cave rock'}
+function nicheDepth(it){const r=R(it.room);let dp=it.depth??.45;if(!nicheCaved(it))return dp;if(r.part)return Math.min(dp,Math.min(r.w,r.h)/2);const q=at(r,it.side,it.t);if(roomAt(q.x-q.nx*.35,q.y-q.ny*.35))dp=Math.min(dp,.22);return dp}
+function nicheOutline(it){const w=it.w||1.2,hh=it.h||1.7,r0=Math.min(w/2,hh*.45),so=seedOf(it.id||'n')%97,wb=(x,y)=>.007*(vnoise(x*3+so,y*3,so)-.5)*2,P=[],add=(x,y,nx,ny)=>{const d=wb(x,y);P.push(new THREE.Vector2(x+nx*d,y+ny*d))};
+  P.push(new THREE.Vector2(-w/2,-hh/2),new THREE.Vector2(w/2,-hh/2));const ys=hh-r0,ks=Math.max(2,Math.ceil(ys/.1));for(let i=1;i<=ks;i++)add(w/2,-hh/2+ys*i/ks,1,0);
+  const K=32;for(let i=1;i<K;i++){const a=Math.PI*i/K;add(Math.cos(a)*r0,hh/2-r0+Math.sin(a)*r0,Math.cos(a),Math.sin(a))}for(let i=0;i<ks;i++)add(-w/2,hh/2-r0-ys*i/ks,-1,0);return P}
+function nicheHoles(niches,obj,host){obj.updateMatrixWorld(true);return niches.map(it=>{const p=at(R(it.room),it.side,it.t),cy=it.cy||1.85;return new THREE.Path(nicheOutline(it).map(v=>{const w=obj.worldToLocal(new THREE.Vector3(p.x+v.x*p.ny+.12*p.nx,cy+v.y,p.y-v.x*p.nx+.12*p.ny));return new THREE.Vector2(w.x,w.y)}))})}
+function holedWall(L,H,x,z,rot,mat,niches){const o=new THREE.Object3D();o.position.set(x,0,z);o.rotation.y=rot;const sh=new THREE.Shape();sh.moveTo(-L/2,0);sh.lineTo(L/2,0);sh.lineTo(L/2,H);sh.lineTo(-L/2,H);sh.closePath();sh.holes.push(...nicheHoles(niches,o));
+  const ge=new THREE.ExtrudeGeometry(sh,{depth:WT,bevelEnabled:false,curveSegments:8});ge.translate(0,0,-WT/2);if(mat.map){mat.map.repeat.set(1/(PSIZE['cave rock']||3),1/H);mat.map.offset.set(0,0)}
+  const m=new THREE.Mesh(ge,mat);m.position.copy(o.position);m.rotation.y=rot;return m}
 function roughen(geo,amp,fq,off){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)*fq+off,y=p.getY(i)*fq,z=p.getZ(i)*fq,n=(a)=>vnoise(x+a,y,z)+.5*vnoise(2.3*x+a,2.3*y,2.3*z);
   p.setXYZ(i,p.getX(i)+amp*n(0),p.getY(i)+amp*n(17.3),p.getZ(i)+amp*n(41.7))}p.needsUpdate=true;geo.computeVertexNormals()}
 let ROCKTEX=null;
@@ -1001,13 +1011,13 @@ const TEMPLATES=[
  {name:'Buddhist cave shrine',desc:'A dim cave with an antechamber, a central pillar that visitors walk around, and niches in the walls and the pillar for sculpture.',
   title:'Untitled exhibition',intro:'',
   rooms:[
-   {k:'an',name:'Antechamber',x:0,y:8,w:8,h:3,entry:'s',wall:'#877e72',wallPat:'cave rock',floor:'#6e6559',floorPat:'earth',ceil:'#4a443d',ceilPat:'plain',hgt:3.6,light:.55,theme:'Two guardian figures stand on each side of the door to the main chamber.'},
+   {k:'an',name:'Antechamber',x:0,y:8,w:8,h:3,entry:'s',wall:'#877e72',wallPat:'cave rock',floor:'#6e6559',floorPat:'earth',ceil:'#4a443d',ceilPat:'plain',hgt:3.6,light:.55,theme:'Two guardian figures face each other on the side walls, in front of the door to the main chamber.'},
    {k:'mc',name:'Main chamber',x:0,y:0,w:8,h:8,spots:true,wall:'#9a8f80',wallPat:'cave rock',floor:'#6e6559',floorPat:'earth',ceil:'#4f4840',ceilPat:'plain',hgt:5,light:.7,theme:'Walk around the central pillar, keeping it on your right, as pilgrims did.'},
    {k:'pl',name:'Central pillar',part:true,x:3.12,y:3.12,w:1.76,h:1.76,hgt:5,wall:'#9a8f80',wallPat:'cave rock'}],
   doors:[],
-  items:[['an','niche','n',1.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
-   ['an','niche','n',6.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
-   ['an','text','w',1.5,{title:'Welcome',label:'Write your introduction here.',w:1.1,h:1,cy:1.6,bg:'#2e261f',ink:'#efe4cf',ink2:'#d9ccb4'}],
+  items:[['an','niche','w',1.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['an','niche','e',1.5,{title:'Guardian niche',w:1.1,h:2,cy:1.6,depth:.45,col:'#80776b',bg:'#7e6c62'}],
+   ['an','text','n',1.5,{title:'Welcome',label:'Write your introduction here.',w:1.1,h:1,cy:1.6,bg:'#2e261f',ink:'#efe4cf',ink2:'#d9ccb4'}],
    ['mc','niche','n',1.7,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#80776b',bg:'#86807a'}],
    ['mc','niche','n',4,{title:'Main niche',w:1.6,h:2.4,cy:2.2,depth:.6,col:'#80776b',bg:'#7e6c62'}],
    ['mc','niche','n',6.3,{title:'Niche',w:1.3,h:1.9,cy:2,depth:.5,col:'#80776b',bg:'#86807a'}],
@@ -1482,7 +1492,11 @@ function buildWorld(){
   const TL=new THREE.TextureLoader();
   S.rooms.forEach(rm=>{const H=rm.hgt||4,cx=rm.x+rm.w/2,cz=rm.y+rm.h/2;
     if(rm.part){const e=.12,bw=rm.w+2*e,bd=rm.h+2*e,hs=hostOf(rm),mt=rm.wallPat&&rm.wallPat!='plain'?surfMat({...rm,spots:hs&&hs.spots},'wall',Math.max(bw,bd),H):new (PHONG||hs&&hs.spots?THREE.MeshPhongMaterial:THREE.MeshLambertMaterial)({color:new THREE.Color(rm.wall||'#f2f0eb').convertSRGBToLinear().multiplyScalar(hs&&hs.spots?.24:1)});
-      const m=new THREE.Mesh(new THREE.BoxGeometry(bw,H,bd),mt);m.position.set(cx,H/2,cz);sc.add(m);
+      const pc=S.items.filter(i=>i.type=='niche'&&i.room==rm.id&&nicheCaved(i)),x0p=rm.x-e,z0p=rm.y-e;
+      if(pc.length){const by=sd=>pc.filter(i=>i.side==sd),mk=()=>rm.wallPat&&rm.wallPat!='plain'?surfMat({...rm,spots:hs&&hs.spots},'wall',1,H):mt.clone();
+        sc.add(holedWall(bw,H,cx,z0p+WT/2,0,mk(),by('n')),holedWall(bw,H,cx,z0p+bd-WT/2,0,mk(),by('s')),holedWall(bd,H,x0p+WT/2,cz,Math.PI/2,mk(),by('w')),holedWall(bd,H,x0p+bw-WT/2,cz,Math.PI/2,mk(),by('e')));
+        const top=new THREE.Mesh(new THREE.PlaneGeometry(bw,bd),mt);top.rotation.x=-Math.PI/2;top.position.set(cx,H+.002,cz);sc.add(top)}
+      else{const m=new THREE.Mesh(new THREE.BoxGeometry(bw,H,bd),mt);m.position.set(cx,H/2,cz);sc.add(m)}
       const x0=rm.x-e,x1=rm.x+rm.w+e,z0=rm.y-e,z1=rm.y+rm.h+e;W3.segs.push([x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]);return}
     const f=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'floor',rm.w,rm.h));f.rotation.x=-Math.PI/2;f.position.set(cx,0,cz);sc.add(f);
     if(!rm.outdoor){const ce=new THREE.Mesh(new THREE.PlaneGeometry(rm.w,rm.h),surfMat(rm,'ceil',rm.w,rm.h));ce.rotation.x=Math.PI/2;ce.position.set(cx,H,cz);sc.add(ce)}
@@ -1499,7 +1513,9 @@ function buildWorld(){
           const ground=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry||side=='n'||side=='s'?len+4:6,6),lam('#7d7a74'));ground.rotation.x=-Math.PI/2;ground.position.set((p.x+q.x)/2-p.nx*3.1,-.01,(p.y+q.y)/2-p.ny*3.1);if(p.nx)ground.rotation.z=Math.PI/2;sc.add(ground);
           W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12]);return}
         const L0=sideLen(rm,side),e0=a>1e-6||cornerWall(rm,side,0)?WX(rm):0,e1=b<L0-1e-6||cornerWall(rm,side,1)?WX(rm):0,hz=side=='n'||side=='s',sh=(e1-e0)/2;
-        const m=new THREE.Mesh(new THREE.BoxGeometry(len+e0+e1,H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO+(hz?sh:0),H/2,(p.y+q.y)/2+p.ny*WO+(hz?0:sh));if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+        const cav=S.items.filter(i=>i.type=='niche'&&i.room==rm.id&&i.side==side&&i.t>a&&i.t<b&&nicheCaved(i));
+        if(cav.length){sc.add(holedWall(len+e0+e1,H,(p.x+q.x)/2+p.nx*WO+(hz?sh:0),(p.y+q.y)/2+p.ny*WO+(hz?0:sh),p.nx?Math.PI/2:0,sideMat(rm,side,len,H),cav))}else{
+        const m=new THREE.Mesh(new THREE.BoxGeometry(len+e0+e1,H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO+(hz?sh:0),H/2,(p.y+q.y)/2+p.ny*WO+(hz?0:sh));if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)}
         W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12])});
       openings(rm,side).forEach(([a,b,oid])=>{const p=at(rm,side,a),q=at(rm,side,b),op=oid&&doorShape(rm.id,oid)=='open',dh=op?(R(oid)?.outdoor&&!rm.outdoor?H-.4:Math.min(H,R(oid)?.hgt||4)):Math.min(2.8,H-.2);if(op&&H-dh<.01)return;
         if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Hm=Math.min(H,R(oid)?.hgt||H),Rr=Math.min(1.4,L/2-.04,(Hm-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
@@ -1574,6 +1590,10 @@ function buildWorld(){
         if(g.userData.clear)W3.clear.push({pl:g.userData.clear.pl.map(q=>tw(q[0],q[1])),r:g.userData.clear.r});return}
       for(let k=0;k<4;k++){const A=cn[k],B=cn[(k+1)%4];W3.segs.push([A[0],A[1],B[0],B[1]])}return}
     if(it.type=='niche'){const rr=hostOf(R(it.room)),dim=rr&&rr.spots?.6:1,w=it.w||1.2,hh=it.h||1.7,cy=it.cy||1.85,dp=it.depth??.45,fr=.16,g=new THREE.Group();g.position.set(p.x,cy,p.y);g.rotation.y=Math.atan2(p.nx,p.ny);sc.add(g);
+      if(nicheCaved(it)){const d2=nicheDepth(it),r0=Math.min(w/2,hh*.45),sh=new THREE.Shape(nicheOutline(it)),ge=new THREE.ExtrudeGeometry(sh,{depth:d2,bevelEnabled:false,curveSegments:8});ge.translate(0,0,.12-d2);
+        const cv=patCanvas('cave rock',it.col||'#8a7458'),tx=()=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/(PSIZE['cave rock']||3),1/5);t.offset.set(it.t*.37%1,.3);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+        const back=new THREE.MeshPhongMaterial({color:new THREE.Color(it.bg||'#86807a').convertSRGBToLinear().multiplyScalar(dim*1.7),map:tx(),shininess:4,side:THREE.BackSide}),sides=new THREE.MeshPhongMaterial({color:new THREE.Color(1,1,1).multiplyScalar(dim*.55),map:tx(),shininess:4,side:THREE.BackSide});
+        g.add(new THREE.Mesh(ge,[back,sides]));const L=new THREE.PointLight(0xffe2b8,.9,2.6,1.5);L.position.set(0,hh/2-r0*.6,.12+.08);g.add(L);return}
       const npat=it.pat||(rr&&rr.wallPat=='cave rock'?'cave rock':''),rough=npat=='cave rock',rn=rng32(seedOf(it.id||it.t)),so=rn()*50;
       const r0=Math.min(w/2,hh*.45),sh=new THREE.Shape(),ho=new THREE.Path();
       if(rough){ // carved by hand: wobbly outer edge and arch, no straight lines
