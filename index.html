@@ -1111,6 +1111,9 @@ function buildDecor(sc,rm){
 // So each wall reaches 4 mm past the room edge into its neighbour's wall (its back face is hidden inside it),
 // and each room's wall ends stop at a slightly different length (WX), so door jambs never share a face either.
 const WT=.124,WO=.12-.124/2,WX=rm=>.06+.0013*(S.rooms.indexOf(rm)%12);
+// does the room have a wall at this corner of the side (end 0 = start, 1 = end)? If not, the wall stops flush so it cannot overlap a wall of the next room on the same line
+function cornerWall(rm,side,end){const perp=side=='n'||side=='s'?(end?'e':'w'):(end?'s':'n'),atStart=side=='n'||side=='w',segs=solids(rm,perp),L=sideLen(rm,perp);
+  return segs.some(([a,b])=>atStart?a<1e-6:b>L-1e-6)}
 function buildWorld(){
   if(!W3){const r=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
     W3={r,cam:new THREE.PerspectiveCamera(66,1,.05,200),yaw:0,pitch:0,keys:{},picks:[],segs:[]};
@@ -1139,7 +1142,8 @@ function buildWorld(){
           bar(len+2*WX(rm),.25,0,.125);bar(len+2*WX(rm),.3,0,H-.15);bar(len,.06,0,H-.75);for(let k=0;k<=n;k++)bar(.06,H,-len/2+len*k/n,H/2);
           const ground=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry||side=='n'||side=='s'?len+4:6,6),lam('#7d7a74'));ground.rotation.x=-Math.PI/2;ground.position.set((p.x+q.x)/2-p.nx*3.1,-.01,(p.y+q.y)/2-p.ny*3.1);if(p.nx)ground.rotation.z=Math.PI/2;sc.add(ground);
           W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12]);return}
-        const m=new THREE.Mesh(new THREE.BoxGeometry(len+2*WX(rm),H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO,H/2,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
+        const L0=sideLen(rm,side),e0=a>1e-6||cornerWall(rm,side,0)?WX(rm):0,e1=b<L0-1e-6||cornerWall(rm,side,1)?WX(rm):0,hz=side=='n'||side=='s',sh=(e1-e0)/2;
+        const m=new THREE.Mesh(new THREE.BoxGeometry(len+e0+e1,H,WT),sideMat(rm,side,len,H));m.position.set((p.x+q.x)/2+p.nx*WO+(hz?sh:0),H/2,(p.y+q.y)/2+p.ny*WO+(hz?0:sh));if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm);
         W3.segs.push([p.x+p.nx*.12,p.y+p.ny*.12,q.x+q.nx*.12,q.y+q.ny*.12])});
       openings(rm,side).forEach(([a,b,oid])=>{const p=at(rm,side,a),q=at(rm,side,b),op=oid&&doorShape(rm.id,oid)=='open',dh=op?(R(oid)?.outdoor&&!rm.outdoor?H-.4:Math.min(H,R(oid)?.hgt||4)):Math.min(2.8,H-.2);if(op&&H-dh<.01)return;
         if(oid&&doorShape(rm.id,oid)=='moon'){const L=b-a,Rr=Math.min(1.4,L/2-.04,(H-.35)/1.85),cy=Rr*.82,cx=L/2,hc=Math.sqrt(Rr*Rr-cy*cy),a1=Math.atan2(-cy,-hc),a2=Math.atan2(-cy,hc);
