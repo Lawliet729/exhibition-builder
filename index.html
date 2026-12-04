@@ -756,7 +756,7 @@ async function loadDefault(empty,file){
   catch(e){toast('The sample could not be loaded.')}
   setCloud('Saved in this browser only.')}
 function chooseSample(){if(mode!='design')setMode('design');
-  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">From Kiln Light to Ocean Blue</button><button class="btn primary" id="smL">Calligraphy Exhibition</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
+  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">From Kiln Light to Ocean Blue</button><button class="btn primary" id="smL" style="white-space:normal;height:auto;text-align:left">Calligraphy Exhibition<small style="display:block;font-size:13px;opacity:.85;margin-top:2px;white-space:normal">Curated by Daisy Cody, Bella Salveson and Victoria Villella, Fall 2026</small></button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
   $('#smC').onclick=()=>loadDefault();$('#smL').onclick=()=>loadDefault(false,'calligraphy.exhibition');$('#smX').onclick=()=>drawProps();
 }
 $('#bSample').onclick=chooseSample;
