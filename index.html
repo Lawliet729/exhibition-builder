@@ -122,7 +122,7 @@ input[type=color]{height:38px;padding:2px!important}
     <div class="hbtns">
       <button class="primary" id="hContinue">Continue my exhibition<small id="hContTitle"></small></button>
       <button id="hNew">Start a new exhibition<small>Choose an empty grid or a gallery template</small></button>
-      <button id="hSample">See the sample exhibition<small>From Kiln Light to Ocean Blue</small></button>
+      <button id="hSample">See a sample exhibition<small>Ceramics or calligraphy</small></button>
       <button id="hOpen">Open a saved file</button>
     </div>
   </div>
@@ -748,16 +748,16 @@ async function loadCeramics(empty){
   DB.clear();URLS={};for(const [aid,b] of Object.entries(nu))putAsset(aid,b);
   S=next;sel=null;if(empty){S.title='My ceramics exhibition';S.intro='';sel={kind:'room',id:S.rooms[0].id}}save();refresh();
 }
-/* The sample is the file samples/sample.exhibition. To change it, save an exhibition with "Save to file", rename it sample.exhibition and put it in the samples folder. */
-async function loadDefault(empty){
+/* Second sample: samples/calligraphy.exhibition (loaded whole, not in parts). The main sample is the file samples/sample.exhibition. To change it, save an exhibition with "Save to file", rename it sample.exhibition and put it in the samples folder. */
+async function loadDefault(empty,file){
   setCloud('Loading the sample…');toast('Loading the sample exhibition. This can take a moment…');
-  try{let blob;const m=await fetch('samples/parts.json');if(m.ok){const ps=await m.json(),bl=[];for(let i=0;i<ps.length;i++){setCloud('Loading the sample: part '+(i+1)+' of '+ps.length+'…');const r=await fetch('samples/'+ps[i]);if(!r.ok)throw 0;bl.push(await r.blob())}blob=new Blob(bl)}else{const r=await fetch('samples/sample.exhibition');if(!r.ok)throw 0;blob=await r.blob()}await importFile(blob);
+  try{let blob;const m=file?{ok:false}:await fetch('samples/parts.json');if(m.ok){const ps=await m.json(),bl=[];for(let i=0;i<ps.length;i++){setCloud('Loading the sample: part '+(i+1)+' of '+ps.length+'…');const r=await fetch('samples/'+ps[i]);if(!r.ok)throw 0;bl.push(await r.blob())}blob=new Blob(bl)}else{const r=await fetch('samples/'+(file||'sample.exhibition'));if(!r.ok)throw 0;blob=await r.blob()}await importFile(blob);
     if(empty){S.items=[];S.title='My exhibition';S.intro='';sel=S.rooms[0]?{kind:'room',id:S.rooms[0].id}:null;save();DB.put('state',JSON.stringify(S));refresh();toast('The rooms are ready for your own uploads.')}}
   catch(e){toast('The sample could not be loaded.')}
   setCloud('Saved in this browser only.')}
 function chooseSample(){if(mode!='design')setMode('design');
-  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">From Kiln Light to Ocean Blue</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
-  $('#smC').onclick=()=>loadDefault();$('#smX').onclick=()=>drawProps();
+  const P=$('#props');P.innerHTML=`<h2>Load a sample</h2><p>This replaces the exhibition in this browser. If you want to keep your own work, click “Save to file” first.</p><div class="stackb"><button class="btn primary" id="smC">From Kiln Light to Ocean Blue</button><button class="btn primary" id="smL">Calligraphy Exhibition</button><button class="btn" id="smX">Cancel</button></div><p class="hint">To use the sample’s rooms without its works, click “New exhibition” and choose “From Kiln Light to Ocean Blue”.</p>`;
+  $('#smC').onclick=()=>loadDefault();$('#smL').onclick=()=>loadDefault(false,'calligraphy.exhibition');$('#smX').onclick=()=>drawProps();
 }
 $('#bSample').onclick=chooseSample;
 /* ---------- gallery templates: connected rooms with their own walls, fittings and layout ---------- */
