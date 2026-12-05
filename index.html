@@ -1326,7 +1326,7 @@ function buildWorld(){
         if(rm.outdoor)return; // no lintel over openings in a garden fence
         const m=new THREE.Mesh(new THREE.BoxGeometry(b-a,H-dh,WT),sideMat(rm,side,b-a,H-dh,(H-dh)/H));m.position.set((p.x+q.x)/2+p.nx*WO,dh+(H-dh)/2,(p.y+q.y)/2+p.ny*WO);if(p.nx)m.rotation.y=Math.PI/2;sc.add(m);applyGrad(m,rm)});
     });
-    if(rm.entry){const c=sideLen(rm,rm.entry)/2,p=at(rm,rm.entry,c);const pv=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry=='n'||rm.entry=='s'?6:8,rm.entry=='n'||rm.entry=='s'?8:6),lam('#8c8679'));pv.rotation.x=-Math.PI/2;pv.position.set(p.x-p.nx*4,0,p.y-p.ny*4);sc.add(pv)}
+    if(rm.entry){const c=sideLen(rm,rm.entry)/2,p=at(rm,rm.entry,c);const pv=new THREE.Mesh(new THREE.PlaneGeometry(rm.entry=='n'||rm.entry=='s'?6:8,rm.entry=='n'||rm.entry=='s'?8:6),lam('#8c8679'));pv.rotation.x=-Math.PI/2;pv.position.set(p.x-p.nx*4,-.012,p.y-p.ny*4);sc.add(pv)}
   });
   if(S.rooms.some(r=>r.outdoor))outdoorWorld(sc);
   S.rooms.forEach(rm=>{if(rm.decor&&rm.fit!==false)buildDecor(sc,rm);if(rm.fixtures&&rm.fit!==false&&!rm.part)buildFixtures(sc,rm)});
